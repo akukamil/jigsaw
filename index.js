@@ -12,6 +12,8 @@ const dirs=[[0,-1],[0,1],[-1,0],[1,0]]
 const CELL_ON_STAGE_SIZE=50
 const IMG_SIZE=800
 const img_loader=new PIXI.Loader()
+const CELL_FRAME_COLOR=0xffffff
+
 
 const worlds_data=[
 	{conf:[6,6],theme:'food',pics:[0,1,2,3]},
@@ -621,6 +623,12 @@ main_loader={
 		loader.add('bonus','bonus.mp3');
 		loader.add('puzzle_complete','puzzle_complete.mp3');
 		loader.add('tile_bcg','res/tile_bcg.jpg');
+		loader.add('fruits_pack','res/img_packs/fruits_pack.png');
+		loader.add('donuts_pack','res/img_packs/donuts_pack.png');
+		loader.add('halloween_pack','res/img_packs/halloween_pack.png');
+		loader.add('other_pack','res/img_packs/other_pack.png');
+		loader.add('space_pack','res/img_packs/space_pack.png');
+		loader.add('other2_pack','res/img_packs/other2_pack.png');
 
 
 		//загружаем
@@ -636,6 +644,9 @@ main_loader={
 		this.divide_texture(assets.fruits_pack,180,180,'fruits_pack')
 		this.divide_texture(assets.donuts_pack,180,180,'donuts_pack')
 		this.divide_texture(assets.halloween_pack,180,180,'halloween_pack')
+		this.divide_texture(assets.other_pack,180,180,'other_pack')
+		this.divide_texture(assets.space_pack,180,180,'space_pack')
+		this.divide_texture(assets.other2_pack,180,180,'other2_pack')
 
 		//создаем спрайты и массивы спрайтов и запускаем первую часть кода
 		for (var i = 0; i < load_list.length; i++) {
@@ -957,6 +968,7 @@ puzzle={
 	rt_spr:new PIXI.Sprite(),
 	bcg_g:new PIXI.Graphics(),
 	icons_obj_arr:[],
+	img_pack:'',
 	
 	async activate(world_ind){	
 		
@@ -1063,7 +1075,7 @@ puzzle={
 			if(!icon) continue
 			icon.x=x+obj.x*300/800
 			icon.y=y+obj.y*300/800
-			icon.texture=assets.halloween_pack[obj.icon_ind]
+			icon.texture=this.img_pack[obj.icon_ind]
 			icon.width=obj.size*300/800
 			icon.height=obj.size*300/800
 			icon.angle=obj.angle
@@ -1094,13 +1106,12 @@ puzzle={
 		this.rt_spr.anchor.set(0.5,0.5)
 		
 		this.bcg_g.clear()
-		this.bcg_g.beginFill(0xffaabb)
+		this.bcg_g.beginFill(0xaaaaff	)
 		this.bcg_g.drawRect(0,0,800,800)
 		this.bcg_g.endFill()
 		app.renderer.render(this.bcg_g,{renderTexture:this.rt})
 		
 		this.icons_obj_arr=[]
-		
 		
 		for (let i=0;i<500;i++){			
 			
@@ -1134,12 +1145,12 @@ puzzle={
 		
 		
 		//размещаем по найденным позициям
-		const img_pack=assets.halloween_pack
+		this.img_pack=assets.other2_pack
 		for (const obj of this.icons_obj_arr){
 			
-			const icon_ind=irnd(0,img_pack.length-1)
+			const icon_ind=irnd(0,this.img_pack.length-1)
 			obj.icon_ind=icon_ind
-			this.rt_spr.texture=img_pack[icon_ind]
+			this.rt_spr.texture=this.img_pack[icon_ind]
 			this.rt_spr.x=obj.x
 			this.rt_spr.y=obj.y
 			this.rt_spr.angle=irnd(0,360)
@@ -1879,8 +1890,8 @@ puzzle={
 		const dx=minx-holder_block.gx
 
 		holder_block.frame.clear()
-		holder_block.frame.lineStyle({width:1.5,color:0xffffff,cap:'round'})
-		holder_block.frame.tint=0x333333
+		holder_block.frame.lineStyle({width:1.5,color:CELL_FRAME_COLOR,cap:'round'})
+		//holder_block.frame.tint=0x333333
 		for (const line of lines){
 
 			const sty=line[0]+dy
@@ -2049,7 +2060,7 @@ puzzle={
 
 		for (let m of drag_array){
 			const block=objects.puzzle_blocks[m]
-			block.frame.tint=0x333333
+			block.frame.tint=CELL_FRAME_COLOR
 			block.m_cells.forEach(c=>c.alpha=1)
 			objects.puzzle_shadows[m].visible=true
 			this.snap_block(block)
@@ -2479,14 +2490,61 @@ main_menu={
 	}
 }
 
+function createFileUploadButton() {
+    // Create the button element
+    const button = document.createElement('button');
+    button.textContent = 'Choose File';
+    button.style.padding = '10px 20px';
+    button.style.fontSize = '16px';
+    button.style.cursor = 'pointer';
+    button.style.backgroundColor = '#007bff';
+    button.style.color = 'white';
+    button.style.border = 'none';
+    button.style.borderRadius = '5px';
+    
+    // Create hidden file input
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.style.display = 'none';
+    
+    // Add change event listener to file input
+    fileInput.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            console.log('Selected file:', file.name);
+            console.log('File size:', file.size, 'bytes');
+            console.log('File type:', file.type);
+            // You can process the file here
+            // For example: readFileContents(file);
+        }
+    });
+    
+    // Add click event to button
+    button.addEventListener('click', function() {
+        fileInput.click(); // This opens the file dialog
+    });
+    
+    // Append elements to body (or any container)
+    document.body.appendChild(button);
+    document.body.appendChild(fileInput);
+    
+    return { button, fileInput };
+}
+
+// Usage
+createFileUploadButton();
+
 async function init_game_env(lang) {
 
 
+	createFileUploadButton()
+	
+	return
 	//создаем приложение пикси и добавляем тень
 	//создаем приложение пикси и добавляем тень
 	const dw=M_WIDTH/document.body.clientWidth;
 	const dh=M_HEIGHT/document.body.clientHeight;
-	const resolution=Math.max(dw,dh,1);
+	const resolution=Math.max(dw,dh,1.2);
 	const opts={width:800, height:450,antialias:false,resolution,autoDensity:true};
 	app.stage = new PIXI.Container();
 	app.renderer = new PIXI.Renderer(opts);
