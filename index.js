@@ -1,5 +1,5 @@
-var M_WIDTH=800, M_HEIGHT=450;
-var app ={stage:{},renderer:{}},fbs, game_res, assets={},objects={},some_process = {},my_data={stars:0}, game_tick=0,audio_context, my_turn=false, room_name = '', LANG = 0, git_src="";
+const M_WIDTH=450, M_HEIGHT=800;
+var app ={stage:{},renderer:{}},fbs, assets={},objects={},some_process = {},my_data={stars:0}, my_turn=false, LANG = 0, git_src="";
 
 irnd=(min,max)=>{
 	min=Math.ceil(min)
@@ -8,36 +8,41 @@ irnd=(min,max)=>{
 	return Math.floor(Math.random()*(max-min+1))+min
 }
 
+const COM_URL='https://akukamil.github.io/com'
+
 const dirs=[[0,-1],[0,1],[-1,0],[1,0]]
-const CELL_ON_STAGE_SIZE=50
+let CELL_ON_STAGE_SIZE=45
 const IMG_SIZE=800
-const img_loader=new PIXI.Loader()
+const imgLoader=new PIXI.Loader()
 const CELL_FRAME_COLOR=0xffffff
-
-
-const worlds_data=[
-	{conf:[6,6],theme:'food',pics:[0,1,2,3]},
-	{conf:[6,6],theme:'movies',pics:[0,1,2,3]},
-	{conf:[6,6],theme:'cartoons',pics:[0,1,2,3]},
-	{conf:[6,6],theme:'cats',pics:[0,1,2,3]},
-	{conf:[6,6],theme:'food',pics:[4,5,6,7]},
-	{conf:[7,7],theme:'movies',pics:[4,5,6,7]},
-	{conf:[7,7],theme:'cats',pics:[4,5,6,7,8]},
-	{conf:[7,7],theme:'cartoons',pics:[4,5,6,7,8]},
-	{conf:[7,7],theme:'food',pics:[8,9,10,11]},	
-	{conf:[7,7],theme:'cats',pics:[9,10,11,12,13]},
-	{conf:[7,7],theme:'food',pics:[12,13,14,15,16,17,18]},
-	{conf:[7,7],theme:'cartoons',pics:[14,15,16,17,18,19]},	
-	{conf:[8,8],theme:'movies',pics:[8,9,10,11,12,13,14,15]},
-	{conf:[7,7],theme:'food',pics:[19,20,21,22,23,24,25]},
-	{conf:[8,8],theme:'cartoons',pics:[20,21,22,23,24]},
-	{conf:[8,8],theme:'movies',pics:[16,17,18,19,20,21,22,23]},
-	{conf:[7,7],theme:'cartoons',pics:[9,10,11,12,13]},
-	{conf:[8,8],theme:'movies',pics:[24,25,26,27,28]},
-	{conf:[8,8],theme:'cartoons',pics:[14,15,16,17,18,19,20,21,22,23,24]},
-	{conf:[8,8],theme:'interior',pics:[0,1,2,3,4,5,6,7,8,9,10,11]},
-	{conf:[8,8],theme:'movies',pics:[29,30,31,32,33,34,35]},
+let TM={s:0,ms:0}
+const rangeInc = (n, m) => Array.from({ length: m - n + 1 }, (_, i) => n + i);
+const puzzleImages={}
+const worldsData=[
+	{conf:[5,5],folder:'food',theme:'food',pics:rangeInc(0,4)},
+	{conf:[6,6],folder:'movies',theme:'movies',pics:rangeInc(0,4)},
+	{conf:[6,6],folder:'cartoons',theme:'cartoons',pics:rangeInc(0,4)},
+	{conf:[6,6],folder:'cats',theme:'cats',pics:rangeInc(0,4)},
+	{conf:[6,6],folder:'houses',theme:'houses',pics:rangeInc(0,4)},
+	{conf:[7,7],folder:'interior',theme:'interior',pics:rangeInc(0,4)},
+	{conf:[7,7],folder:'other',theme:'other',pics:rangeInc(0,4)},
 	
+	{conf:[7,7],folder:'food',theme:'food2',pics:rangeInc(5,15)},
+	{conf:[7,7],folder:'movies',theme:'movies2',pics:rangeInc(5,15)},	
+	{conf:[7,7],folder:'cartoons',theme:'cartoons2',pics:rangeInc(5,15)},
+	{conf:[7,7],folder:'cats',theme:'cats2',pics:rangeInc(5,15)},
+	{conf:[7,7],folder:'houses',theme:'houses2',pics:rangeInc(5,15)},	
+	{conf:[7,7],folder:'interior',theme:'interior2',pics:rangeInc(5,15)},	
+	{conf:[7,7],folder:'other',theme:'other2',pics:rangeInc(5,15)},	
+	
+	{conf:[8,8],folder:'food',theme:'food3',pics:rangeInc(16,30)},
+	{conf:[8,8],folder:'movies',theme:'movies3',pics:rangeInc(16,30)},	
+	{conf:[8,8],folder:'cartoons',theme:'cartoons3',pics:rangeInc(16,30)},
+	{conf:[8,8],folder:'cats',theme:'cats3',pics:rangeInc(16,30)},
+	{conf:[8,8],folder:'houses',theme:'houses3',pics:rangeInc(16,30)},	
+	{conf:[8,8],folder:'interior',theme:'interior3',pics:rangeInc(16,30)},	
+	
+	{conf:[8,8],folder:'interior',theme:'interior3',pics:rangeInc(16,30)},	
 
 ]
 let all_completed=0
@@ -105,67 +110,62 @@ class SeededRandom {
   }
 }
 
-class world_icon_class extends PIXI.Container{
+class wCardClass extends PIXI.Container{
 	
 	constructor(x,y){
 		
 		super()
 		
-		this.hash=irnd(1,999999)
-		this.world_ind=0
+		this.type='wCard'
+		this.worldIndex=0
 		this.comp=0
 		this.res_assigned=''
 		
-		this.bcg=new PIXI.Sprite(assets.wcard_bcg)
-		this.bcg.width=300
-		this.bcg.height=320
+		this.bcg=new PIXI.Sprite(assets.wCardBcg)
+		this.bcg.width=170
+		this.bcg.height=210
 		
-		this.pic_preview=new PIXI.Graphics()
-		this.pic_preview.x=83
-		this.pic_preview.y=98	
+		this.selFrame=new PIXI.Sprite(assets.wCardSelFrame)
+		this.selFrame.width=170
+		this.selFrame.height=210
+		this.selFrame.visible=false
 		
-		this.progress_bar_mask=new PIXI.Graphics()
-		this.progress_bar_mask.x=80
-		this.progress_bar_mask.y=240
-		this.progress_bar_mask.beginFill(0xff0000)
-		this.progress_bar_mask.drawRect(0,0,130,60)
-		this.progress_bar_mask.width=0.1
+		this.picPreview=new PIXI.Sprite()
+		this.picPreview.x=39
+		this.picPreview.y=59
+		this.picPreview.width=93	
+		this.picPreview.height=93
 		
-		this.progress_bar=new PIXI.Sprite(assets.wcard_progress_bar)
-		this.progress_bar.width=150
-		this.progress_bar.height=60
-		this.progress_bar.x=70
-		this.progress_bar.y=240
-		this.progress_bar.mask=this.progress_bar_mask
+		this.progressBarMask=new PIXI.Graphics()
+		this.progressBarMask.x=40
+		this.progressBarMask.y=270
+		this.progressBarMask.beginFill(0xff0000)
+		this.progressBarMask.drawRect(0,0,150,30)
+		this.progressBarMask.width=0.1
+		
+		this.progress_bar=new PIXI.Sprite(assets.wCardProgressBarImg)
+		this.progress_bar.width=110
+		this.progress_bar.height=40
+		this.progress_bar.x=20
+		this.progress_bar.y=140
+		this.progress_bar.mask=this.progressBarMask
 		
 		this.progress_t=new PIXI.BitmapText('0 / 0', {fontName: 'mfont',fontSize: 25,align: 'center'});
-		this.progress_t.tint=0x111100;
-		this.progress_t.x=145;
-		this.progress_t.y=270;
+		this.progress_t.tint=0xaaffaa;
+		this.progress_t.x=85;
+		this.progress_t.y=170;
 		this.progress_t.anchor.set(0.5,0.5)
-		
-		this.level_t=new PIXI.BitmapText('Уровень 1', {fontName: 'mfont',fontSize: 30,align: 'center'});
-		this.level_t.tint=0xffffff;
-		this.level_t.x=144;
-		this.level_t.y=50;
-		this.level_t.anchor.set(0.5,0.5)
-		
-		this.theme_t=new PIXI.BitmapText('', {fontName: 'mfont',fontSize: 25,align: 'center'});
+	
+		this.theme_t=new PIXI.BitmapText('Тема', {fontName: 'mfont',fontSize: 25,align: 'center'});
 		this.theme_t.tint=0xffffff;
-		this.theme_t.x=190;
-		this.theme_t.y=130;
+		this.theme_t.x=85;
+		this.theme_t.y=35
 		this.theme_t.anchor.set(0.5,0.5)
-		
-		this.size_t=new PIXI.BitmapText('', {fontName: 'mfont',fontSize: 30,align: 'center'});
-		this.size_t.tint=0xffffff;
-		this.size_t.x=103;
-		this.size_t.y=210;
-		this.size_t.anchor.set(0.5,0.5)
-		
-		this.conf_t=new PIXI.BitmapText('', {fontName: 'mfont',fontSize: 30,align: 'center'});
+				
+		this.conf_t=new PIXI.BitmapText('3x3', {fontName: 'mfont',fontSize: 20,align: 'center'});
 		this.conf_t.tint=0xffffff;
-		this.conf_t.x=204;
-		this.conf_t.y=210;
+		this.conf_t.x=120;
+		this.conf_t.y=72;
 		this.conf_t.anchor.set(0.5,0.5)
 				
 		this.lock_icon=new PIXI.Sprite(assets.wcard_lock_img)
@@ -176,20 +176,147 @@ class world_icon_class extends PIXI.Container{
 		this.lock_icon.anchor.set(0.5,0.5)
 		this.lock_icon.visible=false
 		
-		this.pivot.x=150
-		this.pivot.y=160
+		this.interactive=true
+		this.pointerdown=(e)=>{main_menu.pointerdown(e)}		
+		this.pointerup=(e)=>{main_menu.pointerup(e,this)}		
+		this.pointerupoutside=(e)=>{main_menu.pointerup(e,this)}
 
 		this.x=x
 		this.y=y
 		
-		this.addChild(this.pic_preview,this.bcg,this.progress_bar,this.progress_bar_mask,this.progress_t,this.level_t,this.theme_t,this.size_t,this.conf_t,this.lock_icon)
+		this.addChild(this.picPreview,this.bcg,this.selFrame,this.progress_bar,this.progressBarMask,this.progress_t,this.theme_t,this.conf_t,this.lock_icon)
 		
 	}
 	
-	set_bcg(res_name){
+	setBcg(texture){
+						
+		const textureWidth = texture.baseTexture.width;
+		const textureHeight = texture.baseTexture.height;
+
+		// Calculate the scale to fit the texture to the circle's size
+		const scaleX = 87  / textureWidth;
+		const scaleY = 87  / textureHeight;
+
+		// Create a new matrix for the texture
+		const matrix = new PIXI.Matrix();
+
+		// Scale and translate the matrix to fit the circle
+		matrix.scale(scaleX, scaleY);
+		this.picPreview.clear()
+		this.picPreview.beginTextureFill({texture,matrix})
+		this.picPreview.drawCircle(0,0,87*0.5)
+		this.picPreview.endFill()
+		
+	}
+	
+	setWorld(wordlIndex){
+						
+		this.visible=true
+		this.hash=irnd(1,999999)
+		this.worldIndex=wordlIndex
+				
+		//отображаем уровень
+		//const human_level=wordlIndex+1
+		//this.level_t.text='Уровень '+human_level	
+		
+		const worldData=worldsData[wordlIndex]
+
+		//заполняем данные
+		const picsNum=worldData.pics.length
+		const completed=worldData.comp||0
+		this.theme_t.text=worldData.theme
+		const conf=worldsData[wordlIndex].conf
+		this.conf_t.text=conf[0]+'x'+conf[1]
+		
+		
+		//заполняем прогресс бар
+		const w_size=worldsData[wordlIndex].pics.length
+		this.progress_t.text=completed +' / '+picsNum
+		//this.progressBarMask.width=150*this.comp/w_size
+		
+	}
+	
+	async add_progress(){
+		
+		const w_size=worldsData[this.worldIndex].pics.length
+		const comp=Math.max(0,main_menu.get_world_comp(this.worldIndex))
+		const tar_comp=comp+1
+		const cur_w=140*comp/w_size
+		const tar_w=140*tar_comp/w_size
+		await anim3.add(this.progressBarMask,{width:[cur_w,tar_w,'linear']}, true, 2)
+		this.progress_t.text=tar_comp+' / '+w_size
+		
+		return tar_comp===w_size
+	}
+	
+}
+
+class dwCardClass extends PIXI.Container{
+	
+	constructor(x,y){
+		
+		super()
+		
+		this.type='dwCard'
+		this.bcg=new PIXI.Sprite(assets.dwCardBcg)
+		this.bcg.width=240
+		this.bcg.height=130
+		
+		this.picPreview=new PIXI.Sprite()
+		this.picPreview.x=39
+		this.picPreview.y=59
+		this.picPreview.width=93	
+		this.picPreview.height=93
+		
+		this.progressBarMask=new PIXI.Graphics()
+		this.progressBarMask.x=40
+		this.progressBarMask.y=270
+		this.progressBarMask.beginFill(0xff0000)
+		this.progressBarMask.drawRect(0,0,150,30)
+		this.progressBarMask.width=0.1
+		
+		this.progress_bar=new PIXI.Sprite(assets.dwCardProgressBarImg)
+		this.progress_bar.width=110
+		this.progress_bar.height=40
+		this.progress_bar.x=110
+		this.progress_bar.y=70
+		this.progress_bar.mask=this.progressBarMask
+		
+		this.progress_t=new PIXI.BitmapText('0 / 0', {fontName: 'mfont',fontSize: 23,align: 'center'});
+		this.progress_t.tint=0xaaffaa;
+		this.progress_t.x=170;
+		this.progress_t.y=90;
+		this.progress_t.anchor.set(0.5,0.5)
+	
+		this.theme_t=new PIXI.BitmapText('Тема', {fontName: 'mfont',fontSize: 25,align: 'center'});
+		this.theme_t.tint=0xffffff;
+		this.theme_t.x=135;
+		this.theme_t.y=35
+		this.theme_t.anchor.set(0.5,0.5)
+				
+		this.conf_t=new PIXI.BitmapText('3x3', {fontName: 'mfont',fontSize: 20,align: 'center'});
+		this.conf_t.tint=0xffffff;
+		this.conf_t.x=190;
+		this.conf_t.y=65;
+		this.conf_t.anchor.set(0.5,0.5)
+
+
+		this.interactive=true
+		this.pointerdown=(e)=>{main_menu.pointerdown(e)}		
+		this.pointerup=(e)=>{main_menu.pointerup(e,this)}		
+		this.pointerupoutside=(e)=>{main_menu.pointerup(e,this)}
+
+		this.x=x
+		this.y=y
+		
+		this.addChild(this.picPreview,this.bcg,this.progress_bar,this.progressBarMask,this.progress_t,this.theme_t,this.conf_t)
+		
+	}
+	
+	setBcg(res_name){
 				
 		this.res_assigned=res_name
-		const texture=img_loader.resources[res_name].texture
+		const texture=imgLoader.resources[res_name].texture
 				
 		const textureWidth = texture.baseTexture.width;
 		const textureHeight = texture.baseTexture.height;
@@ -204,23 +331,23 @@ class world_icon_class extends PIXI.Container{
 		// Scale and translate the matrix to fit the circle
 		matrix.scale(scaleX, scaleY);
 		
-		this.pic_preview.clear()
-		this.pic_preview.beginTextureFill({texture,matrix})
-		this.pic_preview.drawCircle(63,63,63)
-		this.pic_preview.endFill()
+		this.picPreview.clear()
+		this.picPreview.beginTextureFill({texture,matrix})
+		this.picPreview.drawCircle(63,63,63)
+		this.picPreview.endFill()
 		
 	}
 	
-	set_world(w_ind){
+	setWorld(w_ind){
 				
-		if (w_ind<0||w_ind>=worlds_data.length){
+		if (w_ind<0||w_ind>=worldsData.length){
 			this.visible=false			
 			return
 		}
 		
 		this.visible=true
 		this.hash=irnd(1,999999)
-		this.world_ind=w_ind
+		this.worldIndex=w_ind
 		this.comp=main_menu.get_world_comp(w_ind)
 		
 		if (this.comp<0){
@@ -234,31 +361,29 @@ class world_icon_class extends PIXI.Container{
 		this.level_t.text='Уровень '+human_level			
 
 		//заполняем данные
-		this.theme_t.text=worlds_data[w_ind].theme
-		this.size_t.text=worlds_data[w_ind].pics.length
-		const conf=worlds_data[w_ind].conf
+		this.theme_t.text=worldsData[w_ind].theme
+		const conf=worldsData[w_ind].conf
 		this.conf_t.text=conf[0]+'x'+conf[1]
 		
 		//заполняем прогресс бар
-		const w_size=worlds_data[w_ind].pics.length
+		const w_size=worldsData[w_ind].pics.length
 		this.progress_t.text=this.comp+' / '+w_size
-		this.progress_bar_mask.width=140*this.comp/w_size
+		this.progressBarMask.width=150*this.comp/w_size
 		
 	}
 	
 	async add_progress(){
 		
-		const w_size=worlds_data[this.world_ind].pics.length
-		const comp=Math.max(0,main_menu.get_world_comp(this.world_ind))
+		const w_size=worldsData[this.worldIndex].pics.length
+		const comp=Math.max(0,main_menu.get_world_comp(this.worldIndex))
 		const tar_comp=comp+1
 		const cur_w=140*comp/w_size
 		const tar_w=140*tar_comp/w_size
-		await anim3.add(this.progress_bar_mask,{width:[cur_w,tar_w,'linear']}, true, 2)
+		await anim3.add(this.progressBarMask,{width:[cur_w,tar_w,'linear']}, true, 2)
 		this.progress_t.text=tar_comp+' / '+w_size
 		
 		return tar_comp===w_size
 	}
-	
 	
 }
 
@@ -334,7 +459,7 @@ anim3={
 
 	flick(x){
 
-		return Math.abs(Math.sin(x*6.5*3.141593));
+		return Math.abs(Math.sin(x*6.28));
 
 	},
 
@@ -400,7 +525,7 @@ anim3={
 
 	shake(x) {
 
-		return Math.sin(x*2 * Math.PI);
+		return Math.sin(x*4 * Math.PI);
 
 
 	},
@@ -436,8 +561,8 @@ anim3={
 			let ind=0;
 			for (const param in inp_params) {
 
-				const s=inp_params[param][0];
-				let f=inp_params[param][1];
+				const s=inp_params[param][0]??obj[param]
+				let f=inp_params[param][1]
 				const d=f-s;
 
 
@@ -547,8 +672,11 @@ sound = {
 	
 }
 
-// Usage
-//let rng = new SeededRandom(2);
+formatSeconds=function (seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 resize=function() {
     const vpw = window.innerWidth;  // Width of the viewport
@@ -618,6 +746,7 @@ main_loader={
 
 		loader.add('mfont',git_src+'fonts/core_sans_ds/font.fnt');
 		loader.add('mfont2',git_src+'fonts/core_sans_ds_shadow/font.fnt');
+		loader.add('mfont3',COM_URL+'/fonts/harpseal_numbers_48f/f.fnt');
 		loader.add('snap1','snap1.mp3');
 		loader.add('snap2','snap2.mp3');
 		loader.add('bonus','bonus.mp3');
@@ -629,6 +758,9 @@ main_loader={
 		loader.add('other_pack','res/img_packs/other_pack.png');
 		loader.add('space_pack','res/img_packs/space_pack.png');
 		loader.add('other2_pack','res/img_packs/other2_pack.png');
+		loader.add('switchLev','switchLev.mp3');
+		loader.add('levStart','levStart.mp3');
+		loader.add('click','click.mp3');
 
 
 		//загружаем
@@ -818,7 +950,7 @@ class puzzle_block_class extends PIXI.Container{
 		this.id=0
 		this.index=0
 
-		this.composition_ind=-1
+		this.compositionInd=-1
 
 		this.m_cells=[]
 		for (let i=0;i<5;i++){			
@@ -852,11 +984,10 @@ soft_placer={
 	area_w:0,
 	area_h:0,
 
-	run(){
-		
+	run(){		
 		
 		const hor_cells_fit=Math.floor(M_WIDTH/CELL_ON_STAGE_SIZE)
-		const ver_cells_fit=Math.floor(M_HEIGHT/CELL_ON_STAGE_SIZE)
+		const ver_cells_fit=Math.floor((M_HEIGHT-40)/CELL_ON_STAGE_SIZE)
 
 		const vis_blocks=objects.puzzle_blocks.filter(b=>b.visible===true)
 
@@ -886,10 +1017,7 @@ soft_placer={
 					console.log('SOFT PLACER all_completed, step:',v)
 					return this.area
 				}
-
-
 			}
-
 		}
 
 		return 0
@@ -958,7 +1086,7 @@ puzzle={
 	w:0,
 	h:0,
 	seconds:0,
-	img_texture:0,
+	curImage:0,
 	next_btn_res:0,
 	tar_progress:0,
 	cur_progress:0,
@@ -969,24 +1097,30 @@ puzzle={
 	bcg_g:new PIXI.Graphics(),
 	icons_obj_arr:[],
 	img_pack:'',
+	secondsTotal:300,
+	secondsLeft:300,
+	prvTm:0,
 	
-	async activate(world_ind){	
+	async activate(worldIndex){	
 		
 		this.on=1
-		const world_data=worlds_data[world_ind]
-		const pics_data=world_data.pics
-		let comp=Math.max(main_menu.get_world_comp(world_ind),0)
-		if (comp>=pics_data.length) comp=pics_data.length-1
-		const pic_ind=pics_data[comp]
-		const theme=world_data.theme
-		const conf=world_data.conf
+		const worldData=worldsData[worldIndex]
+		const picId=worldData.comp||0
+		const folder=worldData.folder
+		const imgName=folder+''+picId
+		const conf=worldData.conf
 		
-		//провряем бонусный уровень
-		this.bonus_level=(pic_ind===pics_data.length-1)?1:0
+		if (!puzzleImages[imgName])
+			puzzleImages[imgName]=await loadTextureFromUrl(`images/${folder}/${picId}.jpg`)
 		
-		await this.load_img(`${theme}_${pic_ind}`,`images/${theme}/${pic_ind}.jpg`)
+		this.curImage=puzzleImages[imgName]
+		
 		this.draw(conf)
 
+		sound.play('levStart')
+
+		objects.puzzle_cont.visible=true
+		
 		//прогресс
 		this.cur_progress=0
 		this.tar_progress=0
@@ -994,14 +1128,35 @@ puzzle={
 		
 		objects.t_header_stars_num.text=my_data.stars
 		
-		objects.puzzle_cont.scale_xy=1
-		objects.header_cont.visible=true
+		objects.puzzle_cont.scale_xy=1			
+		anim3.add(objects.header_cont,{y:[-200,objects.header_cont.sy,'linear']}, true, 1)
+		anim3.add(objects.puzzleFooterCont,{y:[800,objects.puzzleFooterCont.sy,'linear']}, true, 1)
 		
 		some_process.puzzle=this.process.bind(this)
 		
+		objects.bcg.pointermove=puzzle.mouse_move.bind(puzzle);
+		
 		//начальные значение прогресса
-		objects.progress_bar_mask.width=0
-		objects.t_progress.text='0%'
+		objects.completeProgresBar.x=objects.completeProgresBar.sx-125
+		objects.tComplete.text='0%'
+		
+		this.setTimer(120)
+	},
+	
+	setTimer(sec){
+		
+		this.secondsTotal=sec
+		this.secondsLeft=sec
+		objects.timerProgresBar.x=objects.timerProgresBar.sx
+		objects.tTimer.text=formatSeconds(this.secondsLeft)
+		
+	},
+	
+	boostMin(min){
+		this.secondsLeft+=min*180
+		this.secondsTotal+=min*180
+		objects.timerProgresBar.x=objects.timerProgresBar.sx
+		objects.tTimer.text=formatSeconds(this.secondsLeft)
 	},
 	
 	process(){
@@ -1009,8 +1164,8 @@ puzzle={
 		const d=this.tar_progress-this.cur_progress
 		if (d>0){
 			this.cur_progress+=0.025
-			objects.progress_bar_mask.width=340*this.cur_progress
-			objects.t_progress.text=Math.round(this.cur_progress*100)+'%'
+			objects.completeProgresBar.x=objects.completeProgresBar.sx-125*(1-this.cur_progress)
+			objects.tComplete.text=Math.round(this.cur_progress*100)+'%'
 		}
 		
 		const d_stars=this.tar_stars-my_data.stars
@@ -1018,6 +1173,22 @@ puzzle={
 			my_data.stars+=0.25
 			objects.t_header_stars_num.text=Math.round(my_data.stars)
 		}
+
+		const tm=Date.now();
+		if (this.on&&(tm-this.prvTm>1000)){
+			this.secondsLeft--
+			objects.tTimer.text=formatSeconds(this.secondsLeft)			
+			objects.timerProgresBar.x=objects.timerProgresBar.sx-90*(1-this.secondsLeft/this.secondsTotal)
+			this.prvTm=tm
+			
+			if (this.secondsLeft%10===0)
+				anim3.add(objects.timerIcon,{angle:[0,10,'shake']}, true, 0.5)
+			
+			if (this.secondsLeft<=0)
+				this.closeTimeout()
+			
+		}
+		
 		
 	},
 	
@@ -1045,24 +1216,7 @@ puzzle={
 			return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
 		}
 	},
-	
-	async load_img(name,path){
 		
-		this.make_random_img()
-		return
-		
-		if (img_loader.resources[name]) {
-			this.img_texture=img_loader.resources[name].texture
-			return
-		}
-		
-		img_loader.add(name,path);
-		await new Promise(res=>img_loader.load(res))
-		
-		this.img_texture=img_loader.resources[name].texture
-		
-	},
-	
 	async show_icons_overlay(){
 		
 		objects.icons_pool.forEach(i=>i.visible=false)
@@ -1161,7 +1315,7 @@ puzzle={
 		}
 		
 		
-		this.img_texture=this.rt
+		this.curImage=this.rt
 		
 		
 		
@@ -1183,9 +1337,16 @@ puzzle={
 
 	},
 
-	search_lines(lines){
-
+	shopBtnDown(){
 		
+		if (anim3.any_on()) return
+		if (objects.shopCont.visible) return
+		anim3.add(objects.timerIcon,{scale_xy:[0.666,0.5,'ease2back']}, true, 0.25)
+		shop.activate()
+		
+	},
+
+	search_lines(lines){
 		
 		//выбирем начальную точку, которая не должна быть анклавом
 
@@ -1404,6 +1565,28 @@ puzzle={
 		}
 
 	},
+		
+	async fallBlockFromTop(block){
+
+		//это может быть снап форма
+		if (block.ind===undefined){
+			block.y = block.gy * CELL_ON_STAGE_SIZE
+			block.x = block.gx * CELL_ON_STAGE_SIZE		
+		}else{
+			const cy=block.y
+			const cx=block.x
+			const ty=block.gy * CELL_ON_STAGE_SIZE
+			const tx=block.gx * CELL_ON_STAGE_SIZE
+			block.x=tx
+			objects.puzzle_shadows[block.ind].y=ty+5
+			objects.puzzle_shadows[block.ind].x=tx+5	
+			
+			await anim3.add(block,{y:[-300,ty,'linear']}, true, 0.3)
+			objects.puzzle_shadows[block.ind].visible=true
+	
+		}
+
+	},
 
 	count_zeroes(area){
 
@@ -1533,9 +1716,9 @@ puzzle={
 
 	},
 
-	exit_down(){
+	async exit_down(){
 	
-		this.close();
+		await this.close();
 		main_menu.activate(0)
 		
 	},
@@ -1543,8 +1726,7 @@ puzzle={
 	async close_puzzle(){
 
 		this.on=0
-		clearInterval(this.sec_timer)
-		
+
 		const [y,x]=this.get_true_pos()
 
 		const dy=y-objects.puzzle_cont.y
@@ -1559,26 +1741,45 @@ puzzle={
 		const sy=objects.puzzle_cont.y
 		const sx=objects.puzzle_cont.x
 		
-		const ty=255
-		const tx=400
+		const ty=400
+		const tx=225
 		
 		const tar_scale=400/this.w/CELL_ON_STAGE_SIZE
 				
 		sound.play('puzzle_complete')
 		
+		anim3.add(objects.puzzleFooterCont,{y:[objects.puzzleFooterCont.y,800,'linear']}, false, 1)
 		
-		await anim3.wait(3)
-		this.show_icons_overlay()
-		//await anim3.add(objects.puzzle_cont,{scale_xy:[1,tar_scale,'linear'],x:[sx,tx,'linear'],y:[sy,ty,'linear'],angle:[0,10,'linear']}, true, 1.5)
-		//await anim3.add(objects.puzzle_cont,{scale_xy:[1.5,1.4,'linear'],alpha:[1,0,'linear']}, true, 2)
 		
-		objects.complete_icon_cont.x=540
-		objects.complete_icon_cont.y=365
+		//await anim3.wait(3)
+		//this.show_icons_overlay()
+		await anim3.add(objects.puzzle_cont,{scale_xy:[1,tar_scale,'easeOutBack'],x:[sx,tx,'linear'],y:[sy,ty,'linear'],angle:[0,10,'linear']}, true, 1.5)
+		
+		objects.bliqueMask.x=objects.puzzle_cont.x
+		objects.bliqueMask.y=objects.puzzle_cont.y
+		objects.bliqueMask.width=400
+		objects.bliqueMask.height=400
+		objects.bliqueMask.pivot.x=200
+		objects.bliqueMask.pivot.y=200
+		objects.bliqueMask.rotation=objects.puzzle_cont.rotation
+		objects.blique.angle=30
+		await anim3.add(objects.blique,{x:[100,700,'linear'],alpha:[1,0.5,'linear']}, false, 0.7)
+				
+		objects.complete_icon_cont.x=objects.complete_icon_cont.sx
+		objects.complete_icon_cont.y=objects.complete_icon_cont.sy
 		objects.complete_icon_cont.visible=true
 		objects.complete_icon_mask.height=0
 		await anim3.add(objects.complete_icon_mask,{height:[0,70,'linear']}, true, 1)		
-		await anim3.add(objects.puzzle_next_btn,{x:[800,objects.puzzle_next_btn.sx,'easeOutBack']}, true, 0.5)
 		
+		//
+		if (worldsData[main_menu.selectedWorld].comp!==undefined)
+			worldsData[main_menu.selectedWorld].comp++
+		else
+			worldsData[main_menu.selectedWorld].comp=1
+		
+		
+		await anim3.add(objects.puzzle_next_btn,{x:[800,objects.puzzle_next_btn.sx,'easeOutCubic']}, true, 0.5)
+		objects.puzzle_next_btn.pointerdown=function(){sound.play('click');puzzle.next_btn_res(1)}
 		await new Promise(res=>{
 			this.next_btn_res=res			
 		})
@@ -1588,10 +1789,32 @@ puzzle={
 
 	},
 	
+	async closeTimeout(){
+		
+		
+		this.releaseAll()
+		this.on=0
+		const res=await new Promise(r=>{			
+			loseDlg.activate(r)					
+		})
+		
+		
+		if (res==='ok'){
+			this.close()
+			main_menu.activate(0)			
+		}
+		
+		if (res==='resume'){
+			this.setTimer(30)
+			this.on=1		
+		}
+		
+	},
+	
 	next_btn_down(){
 		
 		this.next_btn_res(1)
-		
+		anim3.add(objects.puzzle_next_btn,{scale_xy:[0.666,0.5,'linear']}, false, 0.2)
 	},
 
 	get_pieces_num(){
@@ -1600,8 +1823,8 @@ puzzle={
 		
 		for (let i=0;i<this.blocks_num;i++){
 			const block=objects.puzzle_blocks[i]
-			if (block.composition_ind>=0){
-				u_blocks.add(block.composition_ind)
+			if (block.compositionInd>=0){
+				u_blocks.add(block.compositionInd)
 			}else{
 				 u_blocks.add(Symbol())
 			}
@@ -1612,6 +1835,9 @@ puzzle={
 	},
 
 	async draw(conf){
+
+		//setting cell size
+		CELL_ON_STAGE_SIZE={3:50,4:48,5:46,6:44,7:42,8:40,9:38}[conf[0]]
 
 		//размер поля в ячейках
 		const [w_total,h_total]=conf
@@ -1630,7 +1856,7 @@ puzzle={
 		objects.puzzle_blocks.forEach(b=>{
 			b.visible=false
 			b.overlay.visible=false
-			b.composition_ind=-1
+			b.compositionInd=-1
 			b.m_cells.forEach(m=>m.visible=false)
 		})
 		objects.puzzle_shadows.forEach(b=>{
@@ -1681,7 +1907,7 @@ puzzle={
 				const x=pnt[1]
 				
 				//вырезаем кусок текстуры
-				const t=new PIXI.Texture(this.img_texture.baseTexture,new PIXI.Rectangle((sx+x)*CELL_ON_IMAGE_SIZE,(sy+y)*CELL_ON_IMAGE_SIZE,CELL_ON_IMAGE_SIZE,CELL_ON_IMAGE_SIZE))
+				const t=new PIXI.Texture(this.curImage.baseTexture,new PIXI.Rectangle((sx+x)*CELL_ON_IMAGE_SIZE,(sy+y)*CELL_ON_IMAGE_SIZE,CELL_ON_IMAGE_SIZE,CELL_ON_IMAGE_SIZE))
 
 
 				const cell=this.area_data[sy+y][sx+x]
@@ -1705,9 +1931,9 @@ puzzle={
 			block.id=id
 			block.ind=i
 			block.visible=true
-			shadow.visible=true
 			block.sy=sy
 			block.sx=sx
+			block.y=-450
 
 			//вычисляем и рисуем обводку
 			this.draw_comp_frame([i])
@@ -1722,10 +1948,10 @@ puzzle={
 		soft_placer.run()
 		for (let i=0;i<this.blocks_num;i++){
 			const block=objects.puzzle_blocks[i]
-			puzzle.place_block_to_grid(block)
+			await anim3.wait(0.1)
+			puzzle.fallBlockFromTop(block)
 
 		}
-
 		
 		this.update_progress()
 
@@ -1954,11 +2180,11 @@ puzzle={
 		for (let ind of drag_array){
 
 			const block=objects.puzzle_blocks[ind]
-			const cur_block_comp_ind=block.composition_ind
+			const cur_block_comp_ind=block.compositionInd
 			const pnts_data=figures[block.id]
 			const conn_data=block.conn
 
-			p=0
+			let p=0
 			for (cell of conn_data){
 
 				for (const conn of cell){
@@ -1968,7 +2194,7 @@ puzzle={
 					const ty=block.gy+pnts_data[p][0]+conn.dy
 					const tx=block.gx+pnts_data[p][1]+conn.dx
 					const tar_block=objects.puzzle_blocks[fig_ind]
-					const tar_block_comp_ind=tar_block.composition_ind
+					const tar_block_comp_ind=tar_block.compositionInd
 
 					const [tar_y,tar_x]=puzzle.get_figure_cell_pos(fig_ind,cell_ind)
 
@@ -2002,7 +2228,6 @@ puzzle={
 		objects.snap_shape.sx=objects.snap_shape.x=0
 		
 		for (let i=0;i<poly.length/2;i++){
-
 			poly[i*2]=(poly[i*2]+minx)*CELL_ON_STAGE_SIZE
 			poly[i*2+1]=(poly[i*2+1]+miny)*CELL_ON_STAGE_SIZE
 		}
@@ -2018,16 +2243,17 @@ puzzle={
 			//return
 		}
 
-		if (!puzzle.on){		
-			return
-		}
+		if (!puzzle.on) return
 		
 		drag=1
 		drag_sy=e.data.global.y/app.stage.scale.y
 		drag_sx=e.data.global.x/app.stage.scale.x
 
-		if (this.composition_ind>=0)
-			drag_array=compositions[this.composition_ind]
+		sound.play('click')
+
+		//each puzzle block has compositionInd
+		if (this.compositionInd>=0)
+			drag_array=compositions[this.compositionInd]
 		else
 			drag_array=[this.ind]
 		
@@ -2049,13 +2275,28 @@ puzzle={
 		puzzle.draw_snap_block(drag_array)
 
 	},
+	
+	releaseAll(){
+		
+		if(!drag) return
+		if(!drag_array) return
+		
+		for (const ind of drag_array){
+			const block=objects.puzzle_blocks[ind]
+			block.y=block.sy
+			block.x=block.sx
 
-	async block_up(e){
-
-
-		if (!drag){
-			return
+			objects.puzzle_shadows[ind].y=block.y+5
+			objects.puzzle_shadows[ind].x=block.x+5
 		}
+		
+		this.block_up()
+		
+	},
+
+	async block_up(){
+
+		if (!drag) return
 		drag=0
 
 		for (let m of drag_array){
@@ -2065,39 +2306,33 @@ puzzle={
 			objects.puzzle_shadows[m].visible=true
 			this.snap_block(block)
 		}
-		
+
 		await anim3.wait(0.1)
 
 		//compositions=[]
 		const [comp,new_comp_flag]=this.try_get_composition(drag_array)
 		if (new_comp_flag){
 
+			anim3.add(objects.completeIcon,{angle:[0,10,'shake']}, true, 0.5)
+
 			compositions.push([])
-			const new_comp_ind=compositions.length-1
-			const new_comp=compositions[new_comp_ind]			
+			const newCompInd=compositions.length-1
+			const new_comp=compositions[newCompInd]			
 			for (let i=0;i<comp.length;i++){
 				const ind=comp[i]
 				new_comp.push(ind)
-				objects.puzzle_blocks[ind].composition_ind=new_comp_ind
+				objects.puzzle_blocks[ind].compositionInd=newCompInd
 			}
 			
 			const final_pic=new_comp.length===this.blocks_num
 
 			this.draw_comp_frame(comp)
 			this.hl_shape(comp)
-			assets.snap2.play()
-			
-			//бонусы
-			if (puzzle.bonus_level && !final_pic)
-				star_bonus.add(comp,0)
-			if (final_pic)
-				star_bonus.add(comp,1)
-			
+			sound.play('snap2')
+						
 			this.update_progress()
 
-			if (final_pic)
-				this.close_puzzle()
-			
+			if (final_pic) this.close_puzzle()
 
 		}else{
 			assets.snap1.play()
@@ -2130,7 +2365,7 @@ puzzle={
 		const mx=e.data.global.x/app.stage.scale.x
 
 		const dx=mx-drag_sx
-		const dy=my-drag_sy	
+		const dy=my-drag_sy
 		
 		objects.snap_shape.x=objects.snap_shape.sx+dx
 		objects.snap_shape.y=objects.snap_shape.sy+dy
@@ -2148,17 +2383,92 @@ puzzle={
 		}
 
 	},
+		
+	async close(){
+		
+		this.on=0
+		some_process.puzzle=()=>{}
+		anim3.add(objects.puzzle_cont,{x:[objects.puzzle_cont.x,objects.puzzle_cont.x-800,'linear']}, false, 1)
+		anim3.add(objects.puzzle_next_btn,{x:[objects.puzzle_next_btn.x,800,'linear']}, false, 1)
+		if (objects.puzzleFooterCont.visible)
+			anim3.add(objects.puzzleFooterCont,{y:[objects.puzzleFooterCont.y,800,'linear']}, false, 1)
+		if (objects.complete_icon_cont.visible)
+			anim3.add(objects.complete_icon_cont,{x:[objects.complete_icon_cont.x,objects.complete_icon_cont.x+300,'linear']}, false, 1)		
+		await anim3.add(objects.header_cont,{y:[objects.header_cont.y,-200,'linear']}, false, 1)
 
+
+	}
+}
+
+loseDlg={
+	
+	resolver:0,
+	
+	activate(r){
+		this.resolver=r	
+		anim3.add(objects.loseDlgCont,{scale_xy:[0.2,1,'easeOutBack'],alpha:[0,1,'linear']}, true, 0.25)
+	},
+	
+	resumeBtnDown(){
+		
+		anim3.add(objects.loseDlgResumeBtn,{scale_xy:[0.666,0.5,'ease2back']}, true, 0.15)
+		this.resolver('resume')
+		this.close()
+		
+	},
+	
+	okBtnDown(){
+		if (anim3.any_on()) return;	
+		anim3.add(objects.loseDlgOkBtn,{scale_xy:[0.666,0.5,'ease2back']}, true, 0.15)
+		this.resolver('ok')
+		this.close()
+	},
+	
+	restartBtnDown(){
+		if (anim3.any_on()) return;	
+		puzzle.activate(main_menu.selectedWorld)
+		this.resolver('restart')
+		this.close()
+		
+	},
+	
+	closeBtnDown(){
+		
+		anim3.add(objects.loseDlgCloseBtn,{scale_xy:[0.666,0.5,'ease2back']}, true, 0.15)
+		
+	},
+	
 	close(){
 		
-		clearInterval(this.sec_timer)
-		some_process.puzzle=()=>{}
-		//objects.bcg.visible=false
-		objects.puzzle_cont.visible=false
-		objects.header_cont.visible=false
-		objects.puzzle_next_btn.visible=false
-		objects.complete_icon_cont.visible=false
+		anim3.add(objects.loseDlgCont,{scale_xy:[1,0.2,'easeInBack'],alpha:[1,0,'linear']}, false, 0.25)
+		
 	}
+	
+	
+}
+
+shop={
+	
+	activate(){		
+		
+		anim3.add(objects.shopCont,{y:[-470,objects.shopCont.sy,'easeOutCubic']}, true, 0.5)
+		
+	},
+	
+	closeBtnDown(){
+		
+		anim3.add(objects.shopCloseBtn,{scale_xy:[0.666,0.5,'ease2back']}, true, 0.15)
+		anim3.add(objects.shopCont,{y:[objects.shopCont.y,-470,'linear']}, false, 0.25)
+		
+	},
+	
+	minBoost(min){
+		
+		puzzle.boostMin(min)
+		
+	}
+	
+	
 }
 
 star_bonus={
@@ -2276,196 +2586,462 @@ let drag_sx=0
 let drag_array=[]
 let compositions=[]
 
+tut={
+
+	next_btn_res:0,
+	shown:0,
+	
+	async activate(){		
+		
+		
+		if (this.shown){
+			puzzle.activate(main_menu.selectedWorld)	
+			return			
+		}
+		this.shown=1
+		
+		objects.tutCont.visible=true
+		objects.tutPiece0.visible=true
+		objects.tutPiece1.visible=true
+		objects.tutPiece2.visible=true
+		objects.tutPiece2shadow.visible=true
+		objects.tutPiece3.visible=false
+		objects.tutPiece4.visible=false
+		
+		anim3.add(objects.tutHeader,{y:[-200,objects.tutHeader.sy,'linear']}, true, 1)
+		await anim3.add(objects.tutCont,{x:[800,0,'linear']}, true, 1)
+		
+		let hdx=0
+		let hdy=0
+		
+		objects.tutHand.texture=assets.tutHandImg
+		await anim3.add(objects.tutHand,{x:[450,313,'linear'],y:[700,528,'linear']}, true, 0.5)
+		await anim3.wait(0.5)
+		sound.play('click')
+		objects.tutHand.texture=assets.tutHandClickImg
+		await anim3.wait(0.5)
+		
+		hdx=90-objects.tutPiece1.x
+		hdy=390-objects.tutPiece1.y
+		anim3.add(objects.tutPiece1,{x:[null,90,'linear'],y:[null,390,'linear']}, true, 0.5)		
+		await anim3.add(objects.tutHand,{x:[null,objects.tutHand.x+hdx,'linear'],y:[null,objects.tutHand.y+hdy,'linear']}, true, 0.5)		
+
+		await anim3.wait(0.5)
+		sound.play('snap2')
+		objects.tutHand.texture=assets.tutHandImg
+		objects.tutPiece0.visible=false
+		objects.tutPiece1.visible=false
+		objects.tutPiece3.visible=true
+		await anim3.wait(0.5)
+		sound.play('click')
+		objects.tutHand.texture=assets.tutHandClickImg
+		await anim3.wait(0.5)
+		
+		
+		hdx=110-objects.tutPiece3.x
+		hdy=290-objects.tutPiece3.y
+		anim3.add(objects.tutPiece3,{x:[null,110,'linear'],y:[null,290,'linear']}, true, 0.5)		
+		await anim3.add(objects.tutHand,{x:[null,objects.tutHand.x+hdx,'linear'],y:[null,objects.tutHand.y+hdy,'linear']}, true, 0.5)	
+
+		
+		await anim3.wait(0.5)
+		sound.play('snap2')
+		sound.play('puzzle_complete')
+		objects.tutHand.texture=assets.tutHandImg
+		objects.tutPiece2.visible=false
+		objects.tutPiece2shadow.visible=false
+		objects.tutPiece3.visible=false
+		objects.tutPiece4.visible=true
+		anim3.add(objects.tutHand,{x:[null,500,'linear'],y:[null,450,'linear']}, false, 0.5)	
+		
+		
+		
+		const startTMS=TM.s
+		some_process.tut=function(){
+			objects.sun_rays.rotation+=0.03;
+			objects.tutPiece4.rotation=Math.sin((TM.s-startTMS)*10)*0.07;		
+		}
+		anim3.add(objects.sun_rays,{alpha:[0,1,'linear']}, true, 0.5)		
+		anim3.add(objects.stars_net,{scale_xy:[0.1,0.66,'ease2back'],rotation:[0,2,'linear'],alpha:[1,0,'linear']}, true, 3)
+		
+		
+		
+		await anim3.add(objects.puzzle_next_btn,{x:[800,objects.puzzle_next_btn.sx,'easeOutCubic']}, true, 0.5)
+		objects.puzzle_next_btn.pointerdown=function(){sound.play('click');	tut.next_btn_res(1)}
+		await new Promise(res=>{
+			this.next_btn_res=res			
+		})
+		some_process.tut=()=>{}
+		anim3.add(objects.tutHeader,{y:[objects.tutHeader.y,-200,'linear']}, false, 0.5)
+		anim3.add(objects.tutCont,{x:[0,-800,'linear']}, false, 1)
+		
+		this.close()
+	},
+	
+	close(){
+		anim3.add(objects.puzzle_next_btn,{x:[objects.puzzle_next_btn.x,450,'linear']}, false, 0.4)
+		puzzle.activate(main_menu.selectedWorld)		
+	}
+	
+}
+
+const TOP_HEADER_HEIGHT=280
+const CARD_USABLE_MARGIN=10
+const CARDS_VIEWPORT_TOP=290
+const CARDS_VIEWPORT_BOTTOM=720
+const CARD_NONUSABLE_MARGIN=10
+const CARD_TOTAL_MARGIN=CARD_USABLE_MARGIN+CARD_NONUSABLE_MARGIN
+const CARD_USABLE_HEIGHT=170
+const DWCARD_USABLE_WIDTH=200
+
+function loadTextureFromUrl(url){
+
+	if (!url) return PIXI.Texture.WHITE
+			
+	return new Promise(res => {
+		const timeout = setTimeout(() => {
+			console.log('Timeout to load: ', url);
+			res(PIXI.Texture.WHITE);
+		}, 3000);
+
+		PIXI.Texture.fromURL(url).then(t => {
+			clearTimeout(timeout);
+			res(t||PIXI.Texture.WHITE);
+		}).catch((error) => {
+			clearTimeout(timeout);
+			console.error('Failed to load texture:', error);
+			res(PIXI.Texture.WHITE);
+		})
+	})
+}
+
 main_menu={
 	
 	order:[],
-	scale:[0.6,0.7,0.8,0.7,0.6],
-	posx:[-150,150,400,650,950],
-	posy:[210,200,210,200,180],
 	init_flag:0,
-	sel_world:0,
 	cur_world:0,
+	dragSx:0,
+	dragSy:0,
+	prvMX:0,
+	prvMY:0,
+	moveAmountWhenDrag:0,
+	dragZone:'',
+	wCardsTop:0,
+	wCardsBottom:0,
+	wCardsTopRow:[],
+	wCardsBottomRow:[],
+	dwLeftCard:0,
+	dwRightCard:0,
+	prvDwScroll:0,
 	cur_comp:0,
 	preview_update_on:0,
+	prvSparkTm:0,
+	prvShakeTm:0,
+	selectedWorld:-1,
+	sparksInitPosData:[{x:243,y:56},{x:301,y:48},{x:338,y:44},{x:378,y:44},{x:423,y:45},{x:470,y:47},{x:512,y:53},{x:568,y:59}],
 	
 	async activate(next_puzzle){
 		
-		objects.puzzle_menu_cont.visible=true		
+		anim3.add(objects.puzzle_menu_cont,{y:[800,0,'linear']}, true, 1)
+		some_process.sparks=this.process.bind(this)
+				
+				
+		//тупо размещаем иконки основных уровней
+		this.setDWCardsPos(0)		
+		this.setWCardsPos(CARDS_VIEWPORT_TOP)		
+		this.recalcWCardsPos()
 		
-		if (next_puzzle){
-			if (this.cur_world===this.sel_world){
-				const world_complete=await this.order[2].add_progress()
-				all_completed++
-				if (world_complete)
-					await this.shift_worlds(1)
-			}
-		}
+		this.dwLeftCard=objects.dwCards[0]
+		this.dwRightCard=objects.dwCards[objects.dwCards.length-1]
 		
-		const [n_world,n_pic]=this.get_next_world_and_pic()
-		this.cur_world=n_world
-		this.sel_world=n_world
-		this.cur_comp=n_pic
-
-		//тупо размещаем иконки уровней
-		for (let i=0;i<5;i++){
-			const icon=objects.worlds_icons[i]
-			icon.scale_xy=this.scale[i]
-			icon.x=this.posx[i]
-			icon.y=this.posy[i]
-			this.order[i]=icon
-
-			const w_ind=this.sel_world-2+i
-			const world_comp=Math.max(0,this.get_world_comp(w_ind))
-			
-			icon.set_world(w_ind,world_comp)
-		}
-
+		objects.bcg.interactive=true;
+		objects.bcg.pointermove=this.pointermove.bind(this);
+		//objects.bcg.pointerdown=this.pointerdown.bind(this);
+		//objects.bcg.pointerup=this.pointerup.bind(this);
+		//objects.bcg.pointerupoutside=this.pointerup.bind(this);
+		
 		this.update_preview()
-
-	},
-	
+	},	
+		
 	async update_preview(){
 		
 		if(this.preview_update_on) return
-		
-		this.preview_update_on=1
-		let new_res=0
-		for (const card of objects.worlds_icons){
-			if (!card.visible) continue
+				
+		//зазгружаем и распределяем
+		for (const wData of worldsData){
 			
+			const folder=wData.folder
+			const picId=wData.pics[0]
+			const imgName=folder+'_'+picId
+			puzzleImages[imgName]=await loadTextureFromUrl(`images/${folder}/${picId}.jpg`)
 			
-			const w=card.world_ind
-			const w_data=worlds_data[w]
-			const theme=w_data.theme
-			const w_size=w_data.pics.length
-			const c=card.comp>=w_size?w_size-1:card.comp
-			const pic_ind=w_data.pics[c]
-			const res_name=`${theme}_${pic_ind}`
-			
-			if (card.res_assigned===res_name){
-				//console.log('уже загружено')
-				continue
-			}
-			
-			if (img_loader.resources[res_name]){
-				console.log('применили уже загруженное')
-				card.set_bcg(res_name)
-			}else{
-				new_res=1
-				console.log('загружаем ',`images/${theme}/${pic_ind}.jpg`)
-				img_loader.add(res_name,`images/${theme}/${pic_ind}.jpg`)
+			for (const wCard of objects.wCards){
+				
+				const cardIndex=wCard.index
+				const cardFolder=worldsData[wCard.index].folder				
+				if (cardFolder===folder)
+					wCard.picPreview.texture=puzzleImages[imgName]
+				
 			}			
-		}
-		
-		
-		if(new_res){
-			console.log('загрузка....')
-			await new Promise(res=>img_loader.load(res))
-			console.log('завершено!')		
 		}
 
-		//заполняем
-		for (const card of objects.worlds_icons){
-			const w=card.world_ind
-			const w_data=worlds_data[w]
-			const w_size=w_data.pics.length
-			const theme=w_data.theme
-			const c=card.comp>=w_size?w_size-1:card.comp
-			const pic_ind=w_data.pics[c]
-			const res_name=`${theme}_${pic_ind}`
-			const res=img_loader.resources[res_name]
-			if (res)
-				card.set_bcg(res_name)
-		}
-		
-		this.preview_update_on=0
-		setTimeout(()=>{this.update_preview()},1000)
 	},
-	
-	get_next_world_and_pic(){
 		
-		let remains=all_completed
-		for (let w=0;w<worlds_data.length;w++){
-			
-			const worlds_size=worlds_data[w].pics.length
-			if (remains>=worlds_size){
-				remains-=worlds_size
-			}else{
-				return [w,remains]
-			}			
-		}		
-	},
-	
 	get_world_comp(w_ind){		
 		
 		if (w_ind<0) return 0
 		
 		let remains=all_completed
 		for (let w=0;w<w_ind;w++){
-			const worlds_size=worlds_data[w].pics.length
+			const worlds_size=worldsData[w].pics.length
 			remains-=worlds_size
 		}
 		
-		const tar_worlds_size=worlds_data[w_ind].pics.length
+		const tar_worlds_size=worldsData[w_ind].pics.length
 		if (remains>=tar_worlds_size) return tar_worlds_size
 		//if (remains<=0) return 0
 		return remains
 		
 	},
 	
-	start_down(){
+	recalcWCardsPos(){		
 		
-		if (anim3.any_on()){
-			return
-		}
-				
-		if (this.order[2].lock_icon.visible)
-			return
-				
-		puzzle.activate(this.sel_world)
-		this.close()
+		const wCardsSorted=objects.wCards.sort((a,b)=>a.y-b.y)
+		//top and bottom rows of cards
+		this.wCardsTopRow=[wCardsSorted[0],wCardsSorted[1],wCardsSorted[2]]
+		this.wCardsBottomRow=[wCardsSorted[9],wCardsSorted[10],wCardsSorted[11]]
+		this.wCardsTop=wCardsSorted[0].y
+		this.wCardsBottom=wCardsSorted[11].y+wCardsSorted[11].height
+		
+		
+	},
+	
+	recalcDWCardsPos(){		
+		
+		objects.dwCards.sort((a,b)=>a.x-b.x)
+		//top and bottom rows of cards
+		this.dwLeftCard=objects.dwCards[0]
+		this.dwRightCard=objects.dwCards[objects.dwCards.length-1]
 	},
 		
-	async shift_worlds(dir){
-		
-		//проверяем следующий уровень
-		const next_level=this.sel_world+dir;
-
-		//если это последний уровень
-		if (next_level===worlds_data.length){
-			sound.play('locked')
-			return;
-		}
-
-		//если отрицательный уровень
-		if (next_level<0){
-			sound.play('locked')
-			return;
-		}
-
-		this.sel_world=next_level
-
-		if (dir===1){
-			const first=this.order.shift();
-			first.x=700;
-			this.order.push(first)
-			first.set_world(this.sel_world+2)
-		}else{
-			const last=this.order.pop()
-			last.x=0;
-			this.order.unshift(last)
-			last.set_world(this.sel_world-2)
+	setWCardsPos(posY){		
+		//placing cards
+		let i=0
+		for (let y=0;y<4;y++){
+			for (let x=0;x<3;x++){	
+				const card=objects.wCards[i]
+				card.x=x*140
+				card.y=posY+y*(CARD_USABLE_HEIGHT+CARD_USABLE_MARGIN)-CARD_NONUSABLE_MARGIN //remove unusable margin amount
+				card.index=card.index ?? i
+				card.setWorld(card.index)
+				i++
+			}			
 		}		
+	},
+		
+	setDWCardsPos(posX){		
+		//placing cards
 
-		//перемещаем иконки уровней
-		for (let i=0;i<5;i++){
-			const icon=this.order[i];
-			if (icon.visible)
-				anim3.add(icon,{x:[icon.x, this.posx[i],'easeOutBack'],y:[icon.y,this.posy[i],'linear'],scale_xy:[icon.scale_xy,this.scale[i],'linear']}, true, 0.25);
+		for (let i=0;i<objects.dwCards.length;i++){	
+			const card=objects.dwCards[i]
+			card.index=card.index ?? i
+			card.x=i*210-10
+			card.y=160	
+		}			
+	
+	},
+	
+	processDWCardsScroll(mx,my){
+		
+		const dx=mx-this.prvMX			
+		this.shiftDWCards(dx)	
+		this.prvMX=mx
+		this.prvDwScroll=TM.s
+		
+	},
+	
+	shiftDWCards(dx){
+		
+		const newLeft=this.dwLeftCard.x+dx
+		const newRight=this.dwRightCard.x+this.dwRightCard.width+dx
+		
+		if (newLeft>-9.9){
+			this.dwRightCard.x-=(DWCARD_USABLE_WIDTH+CARD_USABLE_MARGIN)*objects.dwCards.length	
+			this.recalcDWCardsPos()
+			console.log('moved from end')
+			return
+		} 
+		if (newRight<M_WIDTH+10) {
+			this.dwLeftCard.x+=(DWCARD_USABLE_WIDTH+CARD_USABLE_MARGIN)*objects.dwCards.length	
+			this.recalcDWCardsPos()
+			console.log('moved from beginning')
+			return
 		}
 		
-		await anim3.wait(0.25)
+		for (const card of objects.dwCards)
+			card.x+=dx
 		
+	},
+	
+	processWCardsScroll(mx,my){
+		
+		const dy=my-this.prvMY
+		const dx=mx-this.prvMX
+							
+		const newWCardsTop=this.wCardsTop+dy
+		const newWCardsBottom=this.wCardsBottom+dy
+		
+		//top row, no more levels
+		if (this.wCardsTopRow[0].index===0 && newWCardsTop>CARDS_VIEWPORT_TOP-CARD_USABLE_MARGIN){	
+			this.setWCardsPos(CARDS_VIEWPORT_TOP)
+			return
+		}		
+		
+		//last row, no more levels
+		if (this.wCardsBottomRow[2].index===20 && (newWCardsBottom-CARD_USABLE_MARGIN)<CARDS_VIEWPORT_BOTTOM){
+			this.setWCardsPos(CARDS_VIEWPORT_BOTTOM-4*(CARD_USABLE_HEIGHT+CARD_USABLE_MARGIN)-CARD_USABLE_MARGIN)
+			//this.setWCardsPos(-10)
+			return
+		}
+		
+		for (const card of objects.wCards)
+			card.y+=dy
+
+		this.wCardsBottom+=dy
+		this.wCardsTop=newWCardsTop
+		
+		//console.log(this.wCardsBottom)
+		
+		if (this.wCardsBottom<CARDS_VIEWPORT_BOTTOM+0.1){			
+			//moving first row down
+			this.wCardsTopRow.forEach(card=>{
+				card.y+=(CARD_USABLE_HEIGHT+CARD_USABLE_MARGIN)*4	
+				card.index+=12
+				//card.size_t.text=card.index
+				card.setWorld(card.index)
+				card.setW
+			})
+			this.recalcWCardsPos()
+			console.log(this.wCardsBottom,'shifted to bottom')
+		}
+		
+		if (this.wCardsTop>CARDS_VIEWPORT_TOP-CARD_USABLE_MARGIN+0.1){			
+			//moving last row to top
+			this.wCardsBottomRow.forEach(card=>{
+				card.y-=(CARD_USABLE_HEIGHT+CARD_USABLE_MARGIN)*4	
+				card.index-=12
+				//card.size_t.text=card.index
+				card.setWorld(card.index)
+			})
+			this.recalcWCardsPos()
+			console.log(this.wCardsBottom,'shifted to top')
+		}
+		
+		
+		this.prvMY=my
+		
+	},
+	
+	pointerdown(e){
+		
+		const mx = e.data.global.x/app.stage.scale.x;
+		const my = e.data.global.y/app.stage.scale.y;
+		
+		this.prvMX=mx
+		this.prvMY=my
+		this.dragSx=mx
+		this.dragSy=my
+		
+		if (my<270)
+			this.dragZone='dwCards'
+		else
+			this.dragZone='wCards'
+		
+		this.moveAmountWhenDrag=0
+	},
+		
+	pointermove(e){
+
+		if(!this.dragSy) return
+		
+		const mx=e.data.global.x/app.stage.scale.x;
+		const my=e.data.global.y/app.stage.scale.y;
+		
+		if (this.dragZone==='wCards') this.processWCardsScroll(mx,my)
+		if (this.dragZone==='dwCards') this.processDWCardsScroll(mx,my)
+			
+		this.moveAmountWhenDrag++
+
+	},
+	
+	pointerup(e,card){
+		
+		if (this.moveAmountWhenDrag<10){
+			
+			console.log('Clicked: ',card.index)		
+			const my = e.data.global.y/app.stage.scale.y;			
+			if (my<CARDS_VIEWPORT_BOTTOM&&card.type==='wCard')
+				this.selectCard(card)
+		}
+
+		this.dragSy=0
+
+	},
+	
+	selectCard(card){
+		sound.play('click')
+		console.log('selected world',card.index)
+		objects.wCards.forEach(c=>c.selFrame.visible=false)
+		card.selFrame.visible=true
+		this.selectedWorld=card.index
+	},
+		
+	startBtnDown(){
+		
+		if (anim3.any_on() || this.selectedWorld<0)
+			return
+
+		sound.play('switchLev')
+		//anim3.add(objects.puzzle_menu_start_btn,{scale_xy:[0.666,0.5,'ease2back']}, true, 0.2)
+				
+		tut.activate()
+		this.close()
+	
+	},
+		
+	process(){
+	
+		if (TM.s-this.prvSparkTm>0.25){
+			
+			const spark=objects.sparks.find(s=>s.visible===false)
+			if (spark){				
+				const rndPos=this.sparksInitPosData[irnd(0,this.sparksInitPosData.length-1)]
+				const sx=rndPos.x
+				const sy=rndPos.y
+				const randAng=Math.random()*6.28-3.14
+				
+				const randDist=irnd(100,200)
+				const tx=sx+Math.sin(randAng)*randDist
+				const ty=sy+Math.cos(randAng)*randDist
+				
+				const tarAngle=irnd(0,360)				
+				anim3.add(spark,{x:[sx,tx,'linear'],y:[sy,ty,'linear'],scale_xy:[0,0.25,'ease2back'],rotation:[0,randAng,'linear'],alpha:[1,0,'linear']}, false,3,false)
+				
+			}
+			this.prvSparkTm=TM.s
+		}	
+		
+		if (TM.s-this.prvShakeTm>3){
+			if (Math.random()>0.5)
+				anim3.add(objects.puzzle_menu_title,{scale_x:[0.6666,0.7,'shake']}, true, 0.5,0)
+			else
+				anim3.add(objects.puzzle_menu_title,{rotation:[0,0.1,'shake']}, true, 0.5,0)	
+			this.prvShakeTm=TM.s
+		}
+		
+		if (TM.s-this.prvDwScroll>3)
+			this.shiftDWCards(-0.4)
+			
 	},
 		
 	switch_down(dir){
@@ -2474,8 +3050,14 @@ main_menu={
 			sound.play('locked');
 			return;
 		}
-
-		sound.play('click')
+		
+		if (dir===-1)
+			anim3.add(objects.puzzle_menu_prv_btn,{scale_xy:[0.666,0.5,'ease2back']}, true, 0.2)
+		
+		if (dir===1)
+			anim3.add(objects.puzzle_menu_next_btn,{scale_xy:[0.666,0.5,'ease2back']}, true, 0.2)
+		
+		sound.play('switchLev')
 		
 		this.shift_worlds(dir)
 		
@@ -2484,63 +3066,16 @@ main_menu={
 	close(){
 		
 		some_process.anim_bcg=()=>{}
-		objects.puzzle_menu_cont.visible=false
+		anim3.add(objects.puzzle_menu_cont,{y:[0,800,'linear']}, false, 1)
+		some_process.sparks=()=>{}
 		//objects.anim_bcg.visible=false
 		//objects.anim_bcg_overlay.visible=false
 	}
 }
 
-function createFileUploadButton() {
-    // Create the button element
-    const button = document.createElement('button');
-    button.textContent = 'Choose File';
-    button.style.padding = '10px 20px';
-    button.style.fontSize = '16px';
-    button.style.cursor = 'pointer';
-    button.style.backgroundColor = '#007bff';
-    button.style.color = 'white';
-    button.style.border = 'none';
-    button.style.borderRadius = '5px';
-    
-    // Create hidden file input
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.style.display = 'none';
-    
-    // Add change event listener to file input
-    fileInput.addEventListener('change', function(event) {
-        const file = event.target.files[0];
-        if (file) {
-            console.log('Selected file:', file.name);
-            console.log('File size:', file.size, 'bytes');
-            console.log('File type:', file.type);
-            // You can process the file here
-            // For example: readFileContents(file);
-        }
-    });
-    
-    // Add click event to button
-    button.addEventListener('click', function() {
-        fileInput.click(); // This opens the file dialog
-    });
-    
-    // Append elements to body (or any container)
-    document.body.appendChild(button);
-    document.body.appendChild(fileInput);
-    
-    return { button, fileInput };
-}
-
-// Usage
-createFileUploadButton();
-
 async function init_game_env(lang) {
 
 
-	createFileUploadButton()
-	
-	return
-	//создаем приложение пикси и добавляем тень
 	//создаем приложение пикси и добавляем тень
 	const dw=M_WIDTH/document.body.clientWidth;
 	const dh=M_HEIGHT/document.body.clientHeight;
@@ -2553,8 +3088,9 @@ async function init_game_env(lang) {
 
 	await main_loader.load1()
 	//addEventListener("mousemove", e => {mouse_move(e)})
+	
 	//запускаем главный цикл
-	main_loop()	
+	main_loop.start();
 
 	resize();
 	window.addEventListener("resize", resize);
@@ -2563,16 +3099,38 @@ async function init_game_env(lang) {
 
 }
 
-function main_loop() {
+main_loop={
+	
+	lastTime:0,	
+	
+	start(fps){
+	
+		TM.ms = 0
+		TM.s=0
+		this.run(TM.ms)
+		
+	},
+	
+	run(t){		
+		
+		const delta = t - this.lastTime							
+		const cap_delta = Math.min(delta,16.666)	
+					
+		TM.ms=t
+		TM.s=TM.ms*0.001					
+					
+		anim3.process()
 
-	game_tick+=0.016666666;
+		//обрабатываем минипроцессы
+		for (const key in some_process)
+			some_process[key](cap_delta)
+
+		app.renderer.render(app.stage)			
+		
+		this.lastTime = t
+		requestAnimationFrame(main_loop.run.bind(this))	
+		
+	}	
 	
-	//обрабатываем минипроцессы
-	for (let key in some_process)
-		some_process[key]();
-	
-	app.renderer.render(app.stage);
-	anim3.process();
-	requestAnimationFrame(main_loop);
 }
 
