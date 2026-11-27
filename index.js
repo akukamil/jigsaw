@@ -19,30 +19,45 @@ let TM={s:0,ms:0}
 const rangeInc = (n, m) => Array.from({ length: m - n + 1 }, (_, i) => n + i);
 const puzzleImages={}
 const worldsData=[
-	{conf:[5,5],folder:'food',theme:'food',pics:rangeInc(0,4)},
-	{conf:[6,6],folder:'movies',theme:'movies',pics:rangeInc(0,4)},
-	{conf:[6,6],folder:'cartoons',theme:'cartoons',pics:rangeInc(0,4)},
-	{conf:[6,6],folder:'cats',theme:'cats',pics:rangeInc(0,4)},
-	{conf:[6,6],folder:'houses',theme:'houses',pics:rangeInc(0,4)},
-	{conf:[7,7],folder:'interior',theme:'interior',pics:rangeInc(0,4)},
-	{conf:[7,7],folder:'other',theme:'other',pics:rangeInc(0,4)},
-	
-	{conf:[7,7],folder:'food',theme:'food2',pics:rangeInc(5,15)},
-	{conf:[7,7],folder:'movies',theme:'movies2',pics:rangeInc(5,15)},	
-	{conf:[7,7],folder:'cartoons',theme:'cartoons2',pics:rangeInc(5,15)},
-	{conf:[7,7],folder:'cats',theme:'cats2',pics:rangeInc(5,15)},
-	{conf:[7,7],folder:'houses',theme:'houses2',pics:rangeInc(5,15)},	
-	{conf:[7,7],folder:'interior',theme:'interior2',pics:rangeInc(5,15)},	
-	{conf:[7,7],folder:'other',theme:'other2',pics:rangeInc(5,15)},	
-	
-	{conf:[8,8],folder:'food',theme:'food3',pics:rangeInc(16,30)},
-	{conf:[8,8],folder:'movies',theme:'movies3',pics:rangeInc(16,30)},	
-	{conf:[8,8],folder:'cartoons',theme:'cartoons3',pics:rangeInc(16,30)},
-	{conf:[8,8],folder:'cats',theme:'cats3',pics:rangeInc(16,30)},
-	{conf:[8,8],folder:'houses',theme:'houses3',pics:rangeInc(16,30)},	
-	{conf:[8,8],folder:'interior',theme:'interior3',pics:rangeInc(16,30)},	
-	
-	{conf:[8,8],folder:'interior',theme:'interior3',pics:rangeInc(16,30)},	
+	{conf:5,theme:"food",pics:rangeInc(0,2)},
+	{conf:5,theme:"movies",pics:rangeInc(0,4)},
+	{conf:5,theme:"cartoons",pics:rangeInc(0,4)},
+	{conf:5,theme:"food",pics:rangeInc(3,5)},
+	{conf:5,theme:"movies",pics:rangeInc(5,11)},
+	{conf:5,theme:"cartoons",pics:rangeInc(5,11)},
+	{conf:6,theme:"food",pics:rangeInc(6,10)},
+	{conf:6,theme:"movies",pics:rangeInc(12,19)},
+	{conf:6,theme:"cartoons",pics:rangeInc(12,19)},
+	{conf:6,theme:"food",pics:rangeInc(11,18)},
+	{conf:6,theme:"movies",pics:rangeInc(20,27)},
+	{conf:6,theme:"cartoons",pics:rangeInc(20,27)},
+	{conf:7,theme:"other",pics:rangeInc(0,9)},
+	{conf:7,theme:"cats",pics:rangeInc(0,9)},
+	{conf:7,theme:"cartoons",pics:rangeInc(28,37)},
+	{conf:7,theme:"interior",pics:rangeInc(0,11)},
+	{conf:7,theme:"cats",pics:rangeInc(10,21)},
+	{conf:7,theme:"cartoons",pics:rangeInc(38,49)},
+	{conf:8,theme:"interior",pics:rangeInc(12,23)},
+	{conf:8,theme:"other",pics:rangeInc(10,19)},
+	{conf:8,theme:"cartoons",pics:rangeInc(50,63)},
+	{conf:8,theme:"interior",pics:rangeInc(24,48)},
+	{conf:8,theme:"winter",pics:rangeInc(0,20)},
+	{conf:8,theme:"cartoons",pics:rangeInc(64,78)},
+	{conf:8,theme:"interior",pics:rangeInc(49,62)},
+	{conf:8,theme:"winter",pics:rangeInc(21,41)},
+	{conf:8,theme:"cartoons",pics:rangeInc(79,98)},
+	{conf:8,theme:"food",pics:rangeInc(19,36)},
+	{conf:8,theme:"movies",pics:rangeInc(28,42)},
+	{conf:8,theme:"houses",pics:rangeInc(0,19)},
+	{conf:8,theme:"food",pics:rangeInc(37,54)},
+	{conf:8,theme:"movies",pics:rangeInc(43,57)},
+	{conf:8,theme:"cartoons",pics:rangeInc(99,118)},
+	{conf:8,theme:"cats",pics:rangeInc(22,33)},
+	{conf:8,theme:"movies",pics:rangeInc(58,69)},
+	{conf:8,theme:"cartoons",pics:rangeInc(119,136)},
+	{conf:8,theme:"houses",pics:rangeInc(20,35)},
+	{conf:8,theme:"food",pics:rangeInc(55,63)},
+	{conf:8,theme:"cartoons",pics:rangeInc(137,149)}
 
 ]
 let all_completed=0
@@ -117,7 +132,7 @@ class wCardClass extends PIXI.Container{
 		super()
 		
 		this.type='wCard'
-		this.worldIndex=0
+		this.worldIndex=-1
 		this.comp=0
 		this.res_assigned=''
 		
@@ -138,27 +153,33 @@ class wCardClass extends PIXI.Container{
 		
 		this.progressBarMask=new PIXI.Graphics()
 		this.progressBarMask.x=40
-		this.progressBarMask.y=270
+		this.progressBarMask.y=150
 		this.progressBarMask.beginFill(0xff0000)
-		this.progressBarMask.drawRect(0,0,150,30)
+		this.progressBarMask.drawRect(0,0,150,40)
 		this.progressBarMask.width=0.1
 		
 		this.progress_bar=new PIXI.Sprite(assets.wCardProgressBarImg)
 		this.progress_bar.width=110
 		this.progress_bar.height=40
-		this.progress_bar.x=20
-		this.progress_bar.y=140
+		this.progress_bar.x=30
+		this.progress_bar.y=150
 		this.progress_bar.mask=this.progressBarMask
 		
-		this.progress_t=new PIXI.BitmapText('0 / 0', {fontName: 'mfont',fontSize: 25,align: 'center'});
+		this.progress_t=new PIXI.BitmapText('0 / 0', {fontName: 'bahnschrift48s',fontSize: 21,align: 'center'});
 		this.progress_t.tint=0xaaffaa;
 		this.progress_t.x=85;
-		this.progress_t.y=170;
+		this.progress_t.y=168;
 		this.progress_t.anchor.set(0.5,0.5)
 	
-		this.theme_t=new PIXI.BitmapText('Тема', {fontName: 'mfont',fontSize: 25,align: 'center'});
+		this.indexT=new PIXI.BitmapText('0', {fontName: 'bahnschrift48s',fontSize: 23,align: 'center'});
+		this.indexT.tint=0xaaffaa;
+		this.indexT.x=32;
+		this.indexT.y=30;
+		this.indexT.anchor.set(0.5,0.5)
+	
+		this.theme_t=new PIXI.BitmapText('Тема', {fontName: 'bahnschrift48s',fontSize: 25,align: 'center'});
 		this.theme_t.tint=0xffffff;
-		this.theme_t.x=85;
+		this.theme_t.x=95;
 		this.theme_t.y=35
 		this.theme_t.anchor.set(0.5,0.5)
 				
@@ -168,7 +189,7 @@ class wCardClass extends PIXI.Container{
 		this.conf_t.y=72;
 		this.conf_t.anchor.set(0.5,0.5)
 				
-		this.lock_icon=new PIXI.Sprite(assets.wcard_lock_img)
+		this.lock_icon=new PIXI.Sprite(assets.wCardLockImg)
 		this.lock_icon.width=140
 		this.lock_icon.height=140
 		this.lock_icon.x=100
@@ -180,11 +201,13 @@ class wCardClass extends PIXI.Container{
 		this.pointerdown=(e)=>{main_menu.pointerdown(e)}		
 		this.pointerup=(e)=>{main_menu.pointerup(e,this)}		
 		this.pointerupoutside=(e)=>{main_menu.pointerup(e,this)}
-
-		this.x=x
-		this.y=y
 		
-		this.addChild(this.picPreview,this.bcg,this.selFrame,this.progress_bar,this.progressBarMask,this.progress_t,this.theme_t,this.conf_t,this.lock_icon)
+		this.pivot.x=85
+		this.pivot.y=105
+		
+		this.scale_xy=0.9
+		
+		this.addChild(this.picPreview,this.bcg,this.selFrame,this.indexT,this.progress_bar,this.progressBarMask,this.progress_t,this.theme_t,this.conf_t,this.lock_icon)
 		
 	}
 	
@@ -209,30 +232,54 @@ class wCardClass extends PIXI.Container{
 		
 	}
 	
-	setWorld(wordlIndex){
+	setWorld(worldIndex){
 						
-		this.visible=true
-		this.hash=irnd(1,999999)
-		this.worldIndex=wordlIndex
-				
-		//отображаем уровень
-		//const human_level=wordlIndex+1
-		//this.level_t.text='Уровень '+human_level	
-		
-		const worldData=worldsData[wordlIndex]
+		this.worldIndex=worldIndex
+						
+		const wData=worldsData[worldIndex]
 
 		//заполняем данные
-		const picsNum=worldData.pics.length
-		const completed=worldData.comp||0
-		this.theme_t.text=worldData.theme
-		const conf=worldsData[wordlIndex].conf
-		this.conf_t.text=conf[0]+'x'+conf[1]
+		const picsNum=wData.pics.length
+		const firstPicIndex=wData.pics[0]
+		const completed=wData.comp||0
+		this.theme_t.text=wData.theme
+		const conf=worldsData[worldIndex].conf
+		this.conf_t.text=conf+'x'+conf
+		this.indexT.text=worldIndex+1
+
+		const imgName=wData.theme+firstPicIndex
+
+
+		const curRowOfWorld=Math.floor(this.worldIndex/3)
 		
 		
-		//заполняем прогресс бар
-		const w_size=worldsData[wordlIndex].pics.length
+		this.lock_icon.visible=false
+		if (curRowOfWorld>0){
+			
+			const prvRow=curRowOfWorld-1		
+			const prvWorlds=[worldsData[prvRow*3],worldsData[prvRow*3+1],worldsData[prvRow*3+2]]
+			const allCompleted=prvWorlds.every(w=>{
+				return w.pics.length===w.comp
+			})		
+			
+			if (!allCompleted)
+				this.lock_icon.visible=true
+			
+		}
+
+
+
+		//if there loaded image then just apply it, else add it to loader
+		if (puzzleImages[imgName])
+			this.picPreview.texture=puzzleImages[imgName]
+		else
+			previewLoader.add(wData.theme,firstPicIndex)
+
+		
+		//filing progress bar
+		const w_size=worldsData[worldIndex].pics.length
 		this.progress_t.text=completed +' / '+picsNum
-		//this.progressBarMask.width=150*this.comp/w_size
+		this.progressBarMask.width=90*completed/picsNum
 		
 	}
 	
@@ -747,6 +794,7 @@ main_loader={
 		loader.add('mfont',git_src+'fonts/core_sans_ds/font.fnt');
 		loader.add('mfont2',git_src+'fonts/core_sans_ds_shadow/font.fnt');
 		loader.add('mfont3',COM_URL+'/fonts/harpseal_numbers_48f/f.fnt');
+		loader.add("m3_font", COM_URL+"/fonts/bahnschrift48s/f.fnt");
 		loader.add('snap1','snap1.mp3');
 		loader.add('snap2','snap2.mp3');
 		loader.add('bonus','bonus.mp3');
@@ -771,7 +819,6 @@ main_loader={
 			const res=loader.resources[res_name];
 			assets[res_name]=res.texture||res.sound||res.data;
 		}
-
 
 		this.divide_texture(assets.fruits_pack,180,180,'fruits_pack')
 		this.divide_texture(assets.donuts_pack,180,180,'donuts_pack')
@@ -871,12 +918,11 @@ main_loader={
 			const res=loader.resources[res_name];
 			assets[res_name]=res.texture||res.sound||res.data;
 		}
-
 		
 		
 		//создаем спрайты и массивы спрайтов и запускаем первую часть кода
 		const main_load_list=eval(assets.main_load_list);
-		for (var i = 0; i < main_load_list.length; i++) {
+		for (let i = 0; i < main_load_list.length; i++) {
 			const obj_class = main_load_list[i].class;
 			const obj_name = main_load_list[i].name;
 			console.log('Processing: ' + obj_name)
@@ -907,7 +953,7 @@ main_loader={
 		}
 
 		//обрабатываем вторую часть кода в объектах
-		for (var i = 0; i < main_load_list.length; i++) {
+		for (let i = 0; i < main_load_list.length; i++) {
 			const obj_class = main_load_list[i].class;
 			const obj_name = main_load_list[i].name;
 			console.log('Processing: ' + obj_name)
@@ -1076,6 +1122,244 @@ soft_placer={
 
 }
 
+timeBoost={
+	
+	activate(){
+		
+		objects.timeBoostCont.visible=true
+		
+	},
+	
+	closeBtnDown(){
+		
+		objects.timeBoostCont.visible=false
+
+	}
+	
+	
+	
+}
+
+puzzleDataMaker={
+		
+	/*
+	this code breaks quad of WxH size
+	and then fill it with figures (puzzle blocks)
+	and returns data
+	*/
+	
+	get(w,h){
+		
+		for (let m=1;m<1000;m++){
+
+			const area = Array(h).fill(0).map(() => Array(w).fill(0))
+			area.w=w
+			area.h=h
+
+			let sy=0
+			let sx=0
+			let figure_to_place=0
+			let figure_id=0
+			let f_num=1
+
+			let figures_data=[]
+			let zeroes_num=999
+
+			//пытаемся разместить случайную фигуру
+			for (k=0;k<3000;k++){
+				figure_id=irnd(0,figures.length-1)
+				figure_to_place=figures[figure_id]
+				sy=irnd(0,h-1)
+				sx=irnd(0,w-1)
+
+				//проверяем фигуру
+				const check=this.check_figure(sy,sx,figure_to_place,area,f_num)
+
+				//если подошло то размещаем фигуру на поле
+				if (check) {
+					this.add_figure_to_area(sy,sx,figure_to_place,area,f_num,figures_data,figure_id)
+					f_num++
+					//считаем нули
+					zeroes_num=this.count_zeroes(area)
+
+					if(zeroes_num<5){
+
+						this.try_fill_zeros(area,figures_data)
+						const post_zeros_num=this.count_zeroes(area)
+						if (post_zeros_num===0){
+							console.log(area)
+							return figures_data
+						}
+						break
+					}
+				}
+			}
+		}
+		alert('Не получилось разместить фигуры!')
+		
+	},
+	
+	check_figure(sy,sx,figure, area,i){
+
+		//пытаемся разместить фигуру
+		for (let point of figure){
+
+			const ty=sy+point[0]
+			const tx=sx+point[1]
+
+			if (ty>area.h-1||tx>area.w-1) return 0
+
+			const tar_point=area[ty][tx]
+			if (tar_point) return 0
+
+		}
+
+		return 1
+
+	},
+
+	add_figure_to_area(sy,sx,figure,area,i,figures_data,figure_id){
+
+		//размещаем фигуру
+		figures_data[i]={data:[],id:figure_id}
+		const figure_data=figures_data[i]
+
+		figure_data.y=sy
+		figure_data.x=sx
+
+		for (let point of figure){
+			const ty=sy+point[0]
+			const tx=sx+point[1]
+			figure_data.data.push([ty,tx])
+
+			area[ty][tx]=i
+		}
+
+	},
+	
+	count_zeroes(area){
+
+		let num=0
+		for (let y=0;y<area.h;y++){
+			for (let x=0;x<area.w;x++){
+
+				cur_point=area[y][x]
+				if (cur_point===0)
+					num++
+			}
+		}
+
+		return num
+
+	},
+	
+	try_append_zero(area,figures_data,zero_nb_id,z_pnt){
+
+
+		//проверяем можно ли добавить данную клетку к nb_id
+		const figure_data=JSON.parse(JSON.stringify(figures_data[zero_nb_id]))
+		figure_data.data.push([z_pnt[0],z_pnt[1]])
+
+		//проверяем новую фигуру на валидность
+		let minx=999
+		let miny=999
+		for (let pnt of figure_data.data){
+			miny=Math.min(miny,pnt[0])
+			minx=Math.min(minx,pnt[1])
+		}
+
+		//обновляем данные фигуры (нормализация к началу)
+		for (let pnt of figure_data.data){
+			pnt[0]-=miny
+			pnt[1]-=minx
+		}
+
+		//ищем есть ли такая фигура в базе
+		const valid_figure_id=this.check_figure_is_valid(figure_data)
+		if (valid_figure_id!==999){
+			figures_data[zero_nb_id].data.push(z_pnt)
+			figures_data[zero_nb_id].id=valid_figure_id
+
+			//новые координаты начала
+			figures_data[zero_nb_id].y=miny
+			figures_data[zero_nb_id].x=minx
+
+			area[z_pnt[0]][z_pnt[1]]=zero_nb_id
+			return 1
+		}
+
+		return 0
+
+
+	},
+	
+	try_fill_zero(area,figures_data,z_pnt){
+
+		//соседи к которым можно привязать пустую клетку
+		const zero_nb_ids=[]
+
+		for (let dir of dirs){
+
+			const ty=z_pnt[0]+dir[0]
+			const tx=z_pnt[1]+dir[1]
+			if (ty>=0&&ty<area.h&&tx>=0&&tx<area.w){
+				const nb_id=area[ty][tx]
+				if(!zero_nb_ids.includes(nb_id) && nb_id>0)
+					zero_nb_ids.push(nb_id)
+			}
+		}
+
+		for (let zero_nb_id of zero_nb_ids){
+			const res=this.try_append_zero(area,figures_data,zero_nb_id,z_pnt)
+			if(res) return
+		}
+	},
+
+	try_fill_zeros(area, figures_data){
+
+		//делаем список пустот
+		let zeros=[]
+		for (let y=0;y<area.h;y++){
+			for (let x=0;x<area.w;x++){
+
+				cur_point=area[y][x]
+				if (cur_point===0)
+					zeros.push([y,x])
+			}
+		}
+
+		for (let z_pnt of zeros){
+			this.try_fill_zero(area,figures_data,z_pnt)
+		}
+
+	},
+
+	check_figure_is_valid(figure_data){
+
+		let i=0
+		for (let i=0;i<figures.length;i++){
+
+			const tar_figure_data=figures[i]
+
+			if (tar_figure_data.length!==figure_data.data.length)
+				continue
+
+			const sorted1 = [...tar_figure_data].sort((a, b) => a[1] - b[1] || a[0] - b[0])
+			const sorted2 = [...figure_data.data].sort((a, b) => a[1] - b[1] || a[0] - b[0])
+
+			if (JSON.stringify(sorted1) !== JSON.stringify(sorted2))
+				continue
+
+			return i
+
+		}
+
+		return 999
+	},
+
+
+}
+
 puzzle={
 
 	on:0,
@@ -1092,26 +1376,32 @@ puzzle={
 	cur_progress:0,
 	bonus_level:0,
 	cur_stars:0,
-	rt:PIXI.RenderTexture.create({width:800,height:800}),
-	rt_spr:new PIXI.Sprite(),
+	comboHeaderTimer:0,
 	bcg_g:new PIXI.Graphics(),
 	icons_obj_arr:[],
 	img_pack:'',
 	secondsTotal:300,
 	secondsLeft:300,
+	noMistakeRow:0,
 	prvTm:0,
 	
 	async activate(worldIndex){	
 		
 		this.on=1
 		const worldData=worldsData[worldIndex]
-		const picId=worldData.comp||0
-		const folder=worldData.folder
-		const imgName=folder+''+picId
+		const picsInWorld=worldData.pics.length
+		const picIndex=worldData.comp||0
+
+		let picId=worldData.pics[picIndex]
+		if (picIndex>=worldData.pics.length)
+			picId=hf.randIntInc(worldData.pics[0],worldData.pics[1])
+				
+		const theme=worldData.theme
+		const imgName=theme+''+picId
 		const conf=worldData.conf
 		
 		if (!puzzleImages[imgName])
-			puzzleImages[imgName]=await loadTextureFromUrl(`images/${folder}/${picId}.jpg`)
+			puzzleImages[imgName]=await loadTextureFromUrl(`images/${theme}/${picId}.jpg`)
 		
 		this.curImage=puzzleImages[imgName]
 		
@@ -1153,8 +1443,8 @@ puzzle={
 	},
 	
 	boostMin(min){
-		this.secondsLeft+=min*180
-		this.secondsTotal+=min*180
+		this.secondsLeft+=min*60
+		this.secondsTotal+=min*60
 		objects.timerProgresBar.x=objects.timerProgresBar.sx
 		objects.tTimer.text=formatSeconds(this.secondsLeft)
 	},
@@ -1337,12 +1627,22 @@ puzzle={
 
 	},
 
-	shopBtnDown(){
+	timeBoostBtnDown(){
 		
 		if (anim3.any_on()) return
-		if (objects.shopCont.visible) return
-		anim3.add(objects.timerIcon,{scale_xy:[0.666,0.5,'ease2back']}, true, 0.25)
-		shop.activate()
+		if (objects.timeBoostCont.visible) return
+		timeBoost.activate()
+		
+	},
+
+	prefBtnDown(){
+		
+		
+	},
+	
+	hintBtnDown(){
+		
+		this.getHint()
 		
 	},
 
@@ -1406,148 +1706,6 @@ puzzle={
 		}
 	},
 
-	check_figure_is_valid(figure_data){
-
-		let i=0
-		for (let i=0;i<figures.length;i++){
-
-			const tar_figure_data=figures[i]
-
-			if (tar_figure_data.length!==figure_data.data.length)
-				continue
-
-			const sorted1 = [...tar_figure_data].sort((a, b) => a[1] - b[1] || a[0] - b[0])
-			const sorted2 = [...figure_data.data].sort((a, b) => a[1] - b[1] || a[0] - b[0])
-
-			if (JSON.stringify(sorted1) !== JSON.stringify(sorted2))
-				continue
-
-			return i
-
-		}
-
-		return 999
-	},
-
-	try_append_zero(area,figures_data,zero_nb_id,z_pnt){
-
-
-		//проверяем можно ли добавить данную клетку к nb_id
-		const figure_data=JSON.parse(JSON.stringify(figures_data[zero_nb_id]))
-		figure_data.data.push([z_pnt[0],z_pnt[1]])
-
-		//проверяем новую фигуру на валидность
-		let minx=999
-		let miny=999
-		for (let pnt of figure_data.data){
-			miny=Math.min(miny,pnt[0])
-			minx=Math.min(minx,pnt[1])
-		}
-
-		//обновляем данные фигуры (нормализация к началу)
-		for (let pnt of figure_data.data){
-			pnt[0]-=miny
-			pnt[1]-=minx
-		}
-
-		//ищем есть ли такая фигура в базе
-		const valid_figure_id=this.check_figure_is_valid(figure_data)
-		if (valid_figure_id!==999){
-			figures_data[zero_nb_id].data.push(z_pnt)
-			figures_data[zero_nb_id].id=valid_figure_id
-
-			//новые координаты начала
-			figures_data[zero_nb_id].y=miny
-			figures_data[zero_nb_id].x=minx
-
-			area[z_pnt[0]][z_pnt[1]]=zero_nb_id
-			return 1
-		}
-
-		return 0
-
-
-	},
-
-	try_fill_zero(area,figures_data,z_pnt){
-
-		//соседи к которым можно привязать пустую клетку
-		const zero_nb_ids=[]
-
-		for (let dir of dirs){
-
-			const ty=z_pnt[0]+dir[0]
-			const tx=z_pnt[1]+dir[1]
-			if (ty>=0&&ty<area.h&&tx>=0&&tx<area.w){
-				const nb_id=area[ty][tx]
-				if(!zero_nb_ids.includes(nb_id) && nb_id>0)
-					zero_nb_ids.push(nb_id)
-			}
-		}
-
-		for (let zero_nb_id of zero_nb_ids){
-			const res=this.try_append_zero(area,figures_data,zero_nb_id,z_pnt)
-			if(res) return
-		}
-	},
-
-	try_fill_zeros(area, figures_data){
-
-		//делаем список пустот
-		let zeros=[]
-		for (let y=0;y<area.h;y++){
-			for (let x=0;x<area.w;x++){
-
-				cur_point=area[y][x]
-				if (cur_point===0)
-					zeros.push([y,x])
-			}
-		}
-
-		for (let z_pnt of zeros){
-			this.try_fill_zero(area,figures_data,z_pnt)
-		}
-
-	},
-
-	check_figure(sy,sx,figure, area,i){
-
-		//пытаемся разместить фигуру
-		for (let point of figure){
-
-			const ty=sy+point[0]
-			const tx=sx+point[1]
-
-			if (ty>area.h-1||tx>area.w-1) return 0
-
-			const tar_point=area[ty][tx]
-			if (tar_point) return 0
-
-		}
-
-		return 1
-
-	},
-
-	add_figure_to_area(sy,sx,figure,area,i,figures_data,figure_id){
-
-		//размещаем фигуру
-		figures_data[i]={data:[],id:figure_id}
-		const figure_data=figures_data[i]
-
-		figure_data.y=sy
-		figure_data.x=sx
-
-		for (let point of figure){
-			const ty=sy+point[0]
-			const tx=sx+point[1]
-			figure_data.data.push([ty,tx])
-
-			area[ty][tx]=i
-		}
-
-	},
-
 	place_block_to_grid(block){
 
 		//это может быть снап форма
@@ -1564,6 +1722,42 @@ puzzle={
 			objects.puzzle_shadows[block.ind].x=tx+5		
 		}
 
+	},
+		
+	getHint(){
+			
+		const visBlocks=objects.puzzle_blocks.filter(b=>b.visible)
+		const randVisBlock=visBlocks[hf.randIntInc(0,visBlocks.length-1)]
+		
+		let comp1=[randVisBlock.ind]
+		if (randVisBlock.compositionInd>-1)
+			comp1=compositions[randVisBlock.compositionInd]
+		
+		//ищем другую фигуру/композицию не принадлежащую текущей композиции
+		for (const figIndex of comp1){
+			
+			const block=objects.puzzle_blocks[figIndex]
+			for (const cell of block.conn){
+				for (connData of cell){
+					
+					const fig_ind=connData.fig_ind					
+					
+					const block2=objects.puzzle_blocks[fig_ind]
+					const block2compIndex=objects.puzzle_blocks[fig_ind].compositionInd
+					const comp2=block2compIndex===-1?[fig_ind]:compositions[block2compIndex]	
+					
+					//две композиции не должны содержать одинаковый блок
+					const shareNumber = comp1.some(number => comp2.includes(number));
+					
+					if (!shareNumber){						
+						this.hl_shape(comp1,2)	
+						this.hl_shape(comp2,2)	
+						return
+					}					
+				}		
+			}
+		}
+	
 	},
 		
 	async fallBlockFromTop(block){
@@ -1585,22 +1779,6 @@ puzzle={
 			objects.puzzle_shadows[block.ind].visible=true
 	
 		}
-
-	},
-
-	count_zeroes(area){
-
-		let num=0
-		for (let y=0;y<area.h;y++){
-			for (let x=0;x<area.w;x++){
-
-				cur_point=area[y][x]
-				if (cur_point===0)
-					num++
-			}
-		}
-
-		return num
 
 	},
 
@@ -1662,64 +1840,26 @@ puzzle={
 
 	},
 
-	get_puzzle_data(w,h){
-
-		//rng = new SeededRandom(s);
-
-		for (let m=1;m<1000;m++){
-
-			const area = Array(h).fill(0).map(() => Array(w).fill(0))
-			area.w=w
-			area.h=h
-
-			let ok=0
-			let sy=0
-			let sx=0
-			let figure_to_place=0
-			let figure_id=0
-			let f_num=1
-
-			let figures_data=[]
-			let zeroes_num=999
-
-			//пытаемся разместить случайную фигуру
-			for (k=0;k<3000;k++){
-				figure_id=irnd(0,figures.length-1)
-				figure_to_place=figures[figure_id]
-				sy=irnd(0,h-1)
-				sx=irnd(0,w-1)
-
-				//проверяем фигуру
-				const check=this.check_figure(sy,sx,figure_to_place,area,f_num)
-
-				//если подошло то размещаем фигуру на поле
-				if (check) {
-					this.add_figure_to_area(sy,sx,figure_to_place,area,f_num,figures_data,figure_id)
-					f_num++
-					//считаем нули
-					zeroes_num=this.count_zeroes(area)
-
-					if(zeroes_num<5){
-
-						this.try_fill_zeros(area,figures_data)
-						const post_zeros_num=this.count_zeroes(area)
-						if (post_zeros_num===0){
-							console.log(area)
-							return figures_data
-						}
-						break
-					}
-				}
-			}
-		}
-		alert('Не получилось разместить фигуры!')
-
+	async exitDown(){
+		
+		await this.close()
+		main_menu.activate(0)
+		
+	},
+	
+	gameFinNextBtnDown(){
+		
+		this.switchToNextPic()
+		
 	},
 
-	async exit_down(){
-	
-		await this.close();
-		main_menu.activate(0)
+	async switchToNextPic(){
+		
+		anim3.add(objects.header_cont,{y:[objects.header_cont.y,-200,'linear']}, false, 0.4)
+		anim3.add(objects.gameFinFooterCont,{y:[objects.gameFinFooterCont.y,800,'linear']}, false, 0.4)
+		anim3.add(objects.complete_icon_cont,{x:[objects.complete_icon_cont.x,objects.complete_icon_cont.x-500,'linear'],y:[objects.complete_icon_cont.y,objects.complete_icon_cont.y-150,'linear']}, false, 0.4)
+		await anim3.add(objects.puzzle_cont,{x:[objects.puzzle_cont.x,-500,'linear'],angle:[objects.puzzle_cont.angle,objects.puzzle_cont.angle-50,'linear']}, true, 0.5)
+		this.activate(main_menu.selectedWorld)
 		
 	},
 
@@ -1741,7 +1881,7 @@ puzzle={
 		const sy=objects.puzzle_cont.y
 		const sx=objects.puzzle_cont.x
 		
-		const ty=400
+		const ty=370
 		const tx=225
 		
 		const tar_scale=400/this.w/CELL_ON_STAGE_SIZE
@@ -1771,14 +1911,29 @@ puzzle={
 		objects.complete_icon_mask.height=0
 		await anim3.add(objects.complete_icon_mask,{height:[0,70,'linear']}, true, 1)		
 		
-		//
-		if (worldsData[main_menu.selectedWorld].comp!==undefined)
-			worldsData[main_menu.selectedWorld].comp++
-		else
-			worldsData[main_menu.selectedWorld].comp=1
+		//counting completed levels
+		const curWorldData=worldsData[main_menu.selectedWorld]
+		curWorldData.comp=Math.min((curWorldData.comp ?? 0) + 1,curWorldData.pics.length)
+				
+		
+		//PREPARING AND SHOWING FOOTER----------------------------------------------------
+		const completed=worldsData[main_menu.selectedWorld].comp
+		const totalPics=worldsData[main_menu.selectedWorld].pics.length
+		const worldComplete=completed===totalPics
+		objects.gameFinNextBtn.visible=!worldComplete
+		objects.gameFinBackBtn.x=worldComplete?225:objects.gameFinBackBtn.sx
+		
+		objects.gameFinT1.visible=false
+		objects.gameFinT2.visible=false
+		objects.gameFinT1.text=`Коллекция №${main_menu.selectedWorld+1}`
+		objects.gameFinT2.text=`завершено ${completed} из ${totalPics}`
+		
+		await anim3.add(objects.gameFinFooterCont,{y:[800,objects.gameFinFooterCont.sy,'linear']}, true, 0.5)
+		anim3.add(objects.gameFinT1,{alpha:[0,1,'linear']}, true, 0.5)
+		anim3.add(objects.gameFinT2,{alpha:[0,1,'linear']}, true, 0.5)
 		
 		
-		await anim3.add(objects.puzzle_next_btn,{x:[800,objects.puzzle_next_btn.sx,'easeOutCubic']}, true, 0.5)
+		//assign pointerdown event to button
 		objects.puzzle_next_btn.pointerdown=function(){sound.play('click');puzzle.next_btn_res(1)}
 		await new Promise(res=>{
 			this.next_btn_res=res			
@@ -1811,12 +1966,6 @@ puzzle={
 		
 	},
 	
-	next_btn_down(){
-		
-		this.next_btn_res(1)
-		anim3.add(objects.puzzle_next_btn,{scale_xy:[0.666,0.5,'linear']}, false, 0.2)
-	},
-
 	get_pieces_num(){
 		
 		const u_blocks = new Set();
@@ -1837,10 +1986,10 @@ puzzle={
 	async draw(conf){
 
 		//setting cell size
-		CELL_ON_STAGE_SIZE={3:50,4:48,5:46,6:44,7:42,8:40,9:38}[conf[0]]
+		CELL_ON_STAGE_SIZE={3:50,4:48,5:50,6:44,7:42,8:38,9:32}[conf]
 
 		//размер поля в ячейках
-		const [w_total,h_total]=conf
+		const [w_total,h_total]=[conf,conf]
 		this.w=w_total
 		this.h=h_total
 
@@ -1869,7 +2018,7 @@ puzzle={
 
 		let i=0
 
-		const puzzle_data=this.get_puzzle_data(w_total,h_total)
+		const puzzle_data=puzzleDataMaker.get(w_total,h_total)
 		console.log(puzzle_data)
 
 		//информация о целевом поле
@@ -1999,7 +2148,7 @@ puzzle={
 	
 	},
 
-	hl_shape(comp){
+	hl_shape(comp,time=0.5){
 		
 
 		//первый элемент в композиции - держатель общей обводки и оверлея
@@ -2022,9 +2171,7 @@ puzzle={
 			}
 		}
 		
-		anim3.add(holder_block.overlay,{alpha:[0.75,0,'linear']}, false, 0.5)
-		//anim3.add(objects.hl,{x:[0,800,'linear']}, false, 1)
-
+		anim3.add(holder_block.overlay,{alpha:[0.75,0,'linear']}, false, time)
 			
 	},
 
@@ -2139,7 +2286,7 @@ puzzle={
 
 	fill_connect_info(i,w,h){
 
-		//заполняем информацию о коннектах
+		//заполняем информацию о коннектах (фигурки к которым данный блок должен коннектится)
 		const blocks_num=i
 		for (let i=0;i<blocks_num;i++){
 
@@ -2165,7 +2312,6 @@ puzzle={
 					if (tar_block_ind===i) continue
 
 					block.conn[p].push({dy:dir[0],dx:dir[1],fig_ind:cell_data.fig_ind,cell_ind:cell_data.cell_ind})
-
 				}
 
 				p++
@@ -2177,7 +2323,7 @@ puzzle={
 
 		const comp=[...drag_array]
 		let new_comp_flag=0
-		for (let ind of drag_array){
+		for (const ind of drag_array){
 
 			const block=objects.puzzle_blocks[ind]
 			const cur_block_comp_ind=block.compositionInd
@@ -2333,15 +2479,38 @@ puzzle={
 			this.update_progress()
 
 			if (final_pic) this.close_puzzle()
+				
+			this.noMistakeRow++
+			
 
 		}else{
 			assets.snap1.play()
+			this.noMistakeRow=0
 		}
 
+
+		this.processCombo()
 		this.send_composition_to_front(comp)
 
 		drag_array=[]
 		objects.snap_shape.visible=false
+
+	},
+
+	processCombo(){
+		
+		if (this.noMistakeRow<2) return
+				
+		const comboLevel=Math.min(this.noMistakeRow-2,2)
+		
+		const comboTexture=[assets.combo_1,assets.combo_2,assets.combo_3][comboLevel]
+		
+		objects.combo_caption.texture=comboTexture
+		anim3.add(objects.combo_caption,{scale_xy:[0.5,0.666,'easeOutBack'],alpha:[0,1,'linear']}, true, 0.2)
+		clearTimeout(this.comboHeaderTimer)
+		this.comboHeaderTimer=setTimeout(()=>{
+			anim3.add(objects.combo_caption,{scale_xy:[0.666,0.2,'easeInBack'],alpha:[1,0,'linear']}, false, 0.2)
+		},2000)			
 
 	},
 
@@ -2389,11 +2558,13 @@ puzzle={
 		this.on=0
 		some_process.puzzle=()=>{}
 		anim3.add(objects.puzzle_cont,{x:[objects.puzzle_cont.x,objects.puzzle_cont.x-800,'linear']}, false, 1)
-		anim3.add(objects.puzzle_next_btn,{x:[objects.puzzle_next_btn.x,800,'linear']}, false, 1)
+		//anim3.add(objects.puzzle_next_btn,{scale_xy:[0.666,0.1,'linear'],alpha:[1,0,'linear']}, false, 0.4)
 		if (objects.puzzleFooterCont.visible)
 			anim3.add(objects.puzzleFooterCont,{y:[objects.puzzleFooterCont.y,800,'linear']}, false, 1)
 		if (objects.complete_icon_cont.visible)
-			anim3.add(objects.complete_icon_cont,{x:[objects.complete_icon_cont.x,objects.complete_icon_cont.x+300,'linear']}, false, 1)		
+			anim3.add(objects.complete_icon_cont,{x:[objects.complete_icon_cont.x,objects.complete_icon_cont.x-500,'linear'],y:[objects.complete_icon_cont.y,objects.complete_icon_cont.y-150,'linear']}, false, 0.4)	
+		if (objects.gameFinFooterCont.visible)
+			anim3.add(objects.gameFinFooterCont,{y:[objects.gameFinFooterCont.y,800,'linear']}, false, 0.4)
 		await anim3.add(objects.header_cont,{y:[objects.header_cont.y,-200,'linear']}, false, 1)
 
 
@@ -2462,13 +2633,9 @@ shop={
 		
 	},
 	
-	minBoost(min){
-		
-		puzzle.boostMin(min)
-		
-	}
-	
-	
+	minBoost(min){		
+		puzzle.boostMin(min)		
+	}	
 }
 
 star_bonus={
@@ -2666,7 +2833,7 @@ tut={
 		
 		
 		
-		await anim3.add(objects.puzzle_next_btn,{x:[800,objects.puzzle_next_btn.sx,'easeOutCubic']}, true, 0.5)
+		await anim3.add(objects.puzzle_next_btn,{scale_xy:[0.1,0.666,'easeOutBack'],y:[800,objects.puzzle_next_btn.sy,'easeOutCubic']}, true, 0.5)
 		objects.puzzle_next_btn.pointerdown=function(){sound.play('click');	tut.next_btn_res(1)}
 		await new Promise(res=>{
 			this.next_btn_res=res			
@@ -2679,7 +2846,7 @@ tut={
 	},
 	
 	close(){
-		anim3.add(objects.puzzle_next_btn,{x:[objects.puzzle_next_btn.x,450,'linear']}, false, 0.4)
+		anim3.add(objects.puzzle_next_btn,{scale_xy:[0.666,0.1,'linear'],alpha:[1,0,'linear']}, false, 0.4)
 		puzzle.activate(main_menu.selectedWorld)		
 	}
 	
@@ -2688,6 +2855,8 @@ tut={
 const TOP_HEADER_HEIGHT=280
 const CARD_USABLE_MARGIN=10
 const CARDS_VIEWPORT_TOP=290
+const CARDS_TOTAL_WIDTH=170
+const CARDS_TOTAL_HEIGHT=210
 const CARDS_VIEWPORT_BOTTOM=720
 const CARD_NONUSABLE_MARGIN=10
 const CARD_TOTAL_MARGIN=CARD_USABLE_MARGIN+CARD_NONUSABLE_MARGIN
@@ -2714,6 +2883,45 @@ function loadTextureFromUrl(url){
 		})
 	})
 }
+
+
+previewLoader={
+	
+	loadingQueue:[],
+	isLoading:0,
+	
+	add(theme, picIndex){		
+		
+		this.loadingQueue.push({theme,picIndex})
+		this.load()
+				
+	},
+	
+	async load(){
+		
+        if (this.isLoading) return
+        this.isLoading = 1
+		
+        // Process items one by one and remove them from the queue
+        while (this.loadingQueue.length > 0) {
+            const { theme, picIndex } = this.loadingQueue.shift();
+            const imgName = `${theme}${picIndex}`
+
+            if (puzzleImages[imgName]) continue
+
+            try {
+                puzzleImages[imgName] = await loadTextureFromUrl(`images/${theme}/${picIndex}.jpg`)
+				main_menu.previewLodedEvent(imgName)
+            } catch (error) {
+                console.error(`Failed to load image: ${imgName}`, error);
+            }
+        }
+
+        this.isLoading = 0
+		
+	}
+	
+},
 
 main_menu={
 	
@@ -2760,33 +2968,24 @@ main_menu={
 		//objects.bcg.pointerup=this.pointerup.bind(this);
 		//objects.bcg.pointerupoutside=this.pointerup.bind(this);
 		
-		this.update_preview()
-	},	
-		
-	async update_preview(){
-		
-		if(this.preview_update_on) return
-				
-		//зазгружаем и распределяем
-		for (const wData of worldsData){
-			
-			const folder=wData.folder
-			const picId=wData.pics[0]
-			const imgName=folder+'_'+picId
-			puzzleImages[imgName]=await loadTextureFromUrl(`images/${folder}/${picId}.jpg`)
-			
-			for (const wCard of objects.wCards){
-				
-				const cardIndex=wCard.index
-				const cardFolder=worldsData[wCard.index].folder				
-				if (cardFolder===folder)
-					wCard.picPreview.texture=puzzleImages[imgName]
-				
-			}			
-		}
 
-	},
+	},	
+	
+	previewLodedEvent(loadedImg){
+				
+		for (const wCard of objects.wCards){
+			
+			const wData=worldsData[wCard.worldIndex]
+			const firstPicIndex=wData.pics[0]
+			const theme=wData.theme
+			const imgName=`${theme}${firstPicIndex}`
+			if (loadedImg===imgName)
+				wCard.picPreview.texture=puzzleImages[loadedImg]
+			
+		}
 		
+	},
+	
 	get_world_comp(w_ind){		
 		
 		if (w_ind<0) return 0
@@ -2810,10 +3009,9 @@ main_menu={
 		//top and bottom rows of cards
 		this.wCardsTopRow=[wCardsSorted[0],wCardsSorted[1],wCardsSorted[2]]
 		this.wCardsBottomRow=[wCardsSorted[9],wCardsSorted[10],wCardsSorted[11]]
-		this.wCardsTop=wCardsSorted[0].y
-		this.wCardsBottom=wCardsSorted[11].y+wCardsSorted[11].height
-		
-		
+		this.wCardsTop=wCardsSorted[0].y-CARDS_TOTAL_HEIGHT*0.5
+		this.wCardsBottom=wCardsSorted[11].y+CARDS_TOTAL_HEIGHT*0.5
+				
 	},
 	
 	recalcDWCardsPos(){		
@@ -2830,10 +3028,9 @@ main_menu={
 		for (let y=0;y<4;y++){
 			for (let x=0;x<3;x++){	
 				const card=objects.wCards[i]
-				card.x=x*140
-				card.y=posY+y*(CARD_USABLE_HEIGHT+CARD_USABLE_MARGIN)-CARD_NONUSABLE_MARGIN //remove unusable margin amount
-				card.index=card.index ?? i
-				card.setWorld(card.index)
+				card.x=x*140+ card.pivot.x
+				card.y=posY+card.pivot.y+y*(CARD_USABLE_HEIGHT+CARD_USABLE_MARGIN)-CARD_NONUSABLE_MARGIN  //remove unusable margin amount
+				card.setWorld(card.worldIndex===-1?i:card.worldIndex)
 				i++
 			}			
 		}		
@@ -2886,19 +3083,19 @@ main_menu={
 	processWCardsScroll(mx,my){
 		
 		const dy=my-this.prvMY
-		const dx=mx-this.prvMX
 							
 		const newWCardsTop=this.wCardsTop+dy
 		const newWCardsBottom=this.wCardsBottom+dy
 		
 		//top row, no more levels
-		if (this.wCardsTopRow[0].index===0 && newWCardsTop>CARDS_VIEWPORT_TOP-CARD_USABLE_MARGIN){	
+		if (this.wCardsTopRow[0].worldIndex===0 && newWCardsTop>CARDS_VIEWPORT_TOP-CARD_USABLE_MARGIN){	
 			this.setWCardsPos(CARDS_VIEWPORT_TOP)
 			return
 		}		
 		
 		//last row, no more levels
-		if (this.wCardsBottomRow[2].index===20 && (newWCardsBottom-CARD_USABLE_MARGIN)<CARDS_VIEWPORT_BOTTOM){
+		const lastWorldIndex=worldsData.length-1
+		if (this.wCardsBottomRow[2].worldIndex===lastWorldIndex && (newWCardsBottom-CARD_USABLE_MARGIN)<CARDS_VIEWPORT_BOTTOM){
 			this.setWCardsPos(CARDS_VIEWPORT_BOTTOM-4*(CARD_USABLE_HEIGHT+CARD_USABLE_MARGIN)-CARD_USABLE_MARGIN)
 			//this.setWCardsPos(-10)
 			return
@@ -2916,9 +3113,8 @@ main_menu={
 			//moving first row down
 			this.wCardsTopRow.forEach(card=>{
 				card.y+=(CARD_USABLE_HEIGHT+CARD_USABLE_MARGIN)*4	
-				card.index+=12
-				//card.size_t.text=card.index
-				card.setWorld(card.index)
+				card.worldIndex+=12
+				card.setWorld(card.worldIndex)
 				card.setW
 			})
 			this.recalcWCardsPos()
@@ -2929,9 +3125,8 @@ main_menu={
 			//moving last row to top
 			this.wCardsBottomRow.forEach(card=>{
 				card.y-=(CARD_USABLE_HEIGHT+CARD_USABLE_MARGIN)*4	
-				card.index-=12
-				//card.size_t.text=card.index
-				card.setWorld(card.index)
+				card.worldIndex-=12
+				card.setWorld(card.worldIndex)
 			})
 			this.recalcWCardsPos()
 			console.log(this.wCardsBottom,'shifted to top')
@@ -2973,6 +3168,12 @@ main_menu={
 		this.moveAmountWhenDrag++
 
 	},
+		
+	wheelScroll(e){
+		
+		this.processWCardsScroll(0,this.prvMY-e.deltaY*0.25)
+		
+	},
 	
 	pointerup(e,card){
 		
@@ -2989,11 +3190,23 @@ main_menu={
 	},
 	
 	selectCard(card){
+				
+		if (card.lock_icon.visible){
+			return
+		}
+		
 		sound.play('click')
-		console.log('selected world',card.index)
-		objects.wCards.forEach(c=>c.selFrame.visible=false)
+		console.log('selected world',card.worldIndex)
+		objects.wCards.forEach(c=>{
+			if (c.selFrame.visible){
+				c.selFrame.visible=false				
+				anim3.add(c,{scale_xy:[1,0.9,'linear']}, true,0.1)
+				
+			}		
+		})
 		card.selFrame.visible=true
-		this.selectedWorld=card.index
+		this.selectedWorld=card.worldIndex
+		anim3.add(card,{scale_xy:[0.9,1,'easeOutBack']}, true,0.2)
 	},
 		
 	startBtnDown(){
@@ -3007,6 +3220,12 @@ main_menu={
 		tut.activate()
 		this.close()
 	
+	},
+		
+	buyCoins(){
+		
+		
+		
 	},
 		
 	process(){
@@ -3087,7 +3306,7 @@ async function init_game_env(lang) {
 	document.body.style.backgroundColor = 'rgb(141,211,200)';
 
 	await main_loader.load1()
-	//addEventListener("mousemove", e => {mouse_move(e)})
+	addEventListener("wheel", e => {main_menu.wheelScroll(e)})
 	
 	//запускаем главный цикл
 	main_loop.start();
